@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FluffestPinguOnTwitch — Streamer Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-canvas: #0b0713;
+            --bg-surface: rgba(25, 16, 43, 0.72);
+            --bg-surface-strong: rgba(34, 21, 59, 0.92);
+            --border-glass: rgba(183, 128, 255, 0.2);
+            --border-glass-hover: rgba(0, 230, 118, 0.48);
+            --violet: #9b4dff;
+            --violet-deep: #5a189a;
+            --emerald: #00e676;
+            --emerald-dark: #00b35c;
+            --text-main: #f6f3ff;
+            --text-muted: #b5a8d1;
+            --danger: #ff5252;
+            --gold: #ffd166;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Ambient radial glows */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        body::before {
+            width: 520px;
+            height: 520px;
+            top: -140px;
+            left: -120px;
+            background: rgba(155, 77, 255, 0.26);
+        }
+
+        body::after {
+            width: 460px;
+            height: 460px;
+            bottom: 8%;
+            right: -120px;
+            background: rgba(0, 230, 118, 0.12);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Sticky Glass Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 36px;
+            background: rgba(11, 7, 19, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text-main);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .logo-area img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--emerald);
+            object-fit: cover;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #0b0713;
+            background: var(--emerald);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 36px 0 56px;
+            border-bottom: 1px solid var(--border-glass);
+            background: radial-gradient(circle at 20% 10%, rgba(155, 77, 255, 0.22), transparent 55%);
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 36px;
+            gap: 44px;
+        }
+
+        .hero-profile-side {
+            flex: 0.92;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(18px);
+            border-radius: 28px;
+            padding: 34px 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .avatar-wrap {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .avatar-container {
+            width: 148px;
+            height: 148px;
+            border-radius: 50%;
+            border: 4px solid var(--violet);
+            box-shadow: 0 0 0 4px rgba(0, 230, 118, 0.25);
+            overflow: hidden;
+            background-color: #1b122b;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .live-pill {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #120b1f;
+            border: 1px solid var(--emerald);
+            color: var(--emerald);
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 3px 11px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .live-pill::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        h1 {
+            font-size: 2.05rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ffffff 0%, #d8b4fe 60%, var(--emerald) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .contact-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .contact-info a {
+            color: var(--emerald);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .social-icons a {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .social-icons a:hover {
+            transform: translateY(-3px);
+            border-color: var(--emerald);
+            color: var(--emerald);
+            box-shadow: 0 10px 24px rgba(0, 230, 118, 0.18);
+        }
+
+        .hero-stream-side {
+            flex: 1.25;
+            width: 100%;
+            height: 430px;
+            background-color: #050309;
+            border-radius: 26px;
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+            position: relative;
+        }
+
+        /* Hub Grid */
+        .cards-section {
+            display: flex;
+            justify-content: center;
+            padding: 56px 24px 72px;
+            flex-grow: 1;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1120px;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            aspect-ratio: 1.18 / 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+            text-decoration: none;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            cursor: pointer;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(155, 77, 255, 0.22), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card i {
+            font-size: 2.4rem;
+            color: var(--emerald);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.22s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-glass-hover);
+            box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 230, 118, 0.16);
+        }
+
+        .card:hover i {
+            transform: scale(1.1);
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--text-main);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Dynamic View Panel */
+        .page-content-view {
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 48px 24px 72px;
+            color: var(--text-main);
+            display: none;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .panel-logo {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: 3px solid var(--emerald);
+            margin-bottom: 14px;
+            object-fit: cover;
+            box-shadow: 0 0 24px rgba(0, 230, 118, 0.22);
+        }
+
+        .page-content-view h2 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .page-content-view p.desc-text {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 34px;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--violet) 0%, var(--violet-deep) 100%);
+            color: #ffffff;
+            padding: 13px 30px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            cursor: pointer;
+            font-size: 0.86rem;
+            margin-top: 40px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(155, 77, 255, 0.35);
+        }
+
+        /* Modular Content Cards */
+        .content-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            margin-top: 12px;
+            text-align: left;
+        }
+
+        .generic-info-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-left: 4px solid var(--emerald);
+            border-radius: 20px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+        }
+
+        .generic-info-card h3 {
+            color: var(--text-main);
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generic-info-card h3 i {
+            color: var(--emerald);
+        }
+
+        .generic-info-card ul {
+            list-style: none;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .generic-info-card ul li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .generic-info-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .generic-info-card ul li strong {
+            color: var(--text-main);
+        }
+
+        /* Merch Store */
+        .merch-item-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            border-radius: 22px;
+            padding: 22px;
+            text-align: center;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .merch-item-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-glass-hover);
+        }
+
+        .merch-thumb {
+            width: 100%;
+            height: 164px;
+            background: rgba(155, 77, 255, 0.12);
+            border: 1px solid rgba(155, 77, 255, 0.22);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--emerald);
+        }
+
+        .merch-item-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .merch-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--emerald);
+            margin: 8px 0 14px;
+        }
+
+        .buy-item-btn {
+            background: linear-gradient(135deg, var(--violet) 0%, var(--violet-deep) 100%);
+            color: #ffffff;
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 0.7px;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s ease;
+        }
+
+        .buy-item-btn:hover {
+            opacity: 0.92;
+        }
+
+        /* Merch Photos */
+        .photo-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 22px;
+        }
+
+        .gallery-photo-box {
+            aspect-ratio: 1;
+            background: var(--bg-surface);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border-glass);
+        }
+
+        .gallery-photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .gallery-photo-box:hover img {
+            transform: scale(1.06);
+        }
+
+        .photo-tag {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(11, 7, 19, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-glass);
+            color: var(--emerald);
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 999px;
+        }
+
+        /* Challenges */
+        .challenge-row {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            border-radius: 18px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .challenge-row p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .prog-container {
+            flex: 1;
+            min-width: 190px;
+            background: rgba(255, 255, 255, 0.08);
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            max-width: 360px;
+        }
+
+        .prog-fill {
+            background: linear-gradient(90deg, var(--violet), var(--emerald));
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        /* Trading Cards */
+        .cards-binder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+        }
+
+        .trading-card-item {
+            background: linear-gradient(160deg, rgba(58, 22, 108, 0.85) 0%, rgba(18, 9, 32, 0.96) 100%);
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            border-radius: 22px;
+            padding: 20px;
+            text-align: center;
+            color: var(--text-main);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-art-frame {
+            width: 100%;
+            height: 136px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            margin: 10px 0 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.1rem;
+        }
+
+        .rarity-badge {
+            background: var(--gold);
+            color: #120920;
+            font-size: 0.7rem;
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        /* Downloads */
+        .download-item-bar {
+            background: var(--bg-surface);
+            padding: 18px 24px;
+            border-radius: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-glass);
+            text-align: left;
+            flex-wrap: wrap;
+        }
+
+        .download-item-bar p {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .dl-btn {
+            background: var(--emerald);
+            color: #0b0713;
+            padding: 10px 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.15s ease;
+        }
+
+        .dl-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Spotify Playlists */
+        .spotify-playlists-grid {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            max-width: 940px;
+            margin: 12px auto 0;
+        }
+
+        .spotify-embed-container {
+            flex: 1;
+            min-width: 280px;
+            max-width: 440px;
+            width: 100%;
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+            background: #0b0713;
+        }
+
+        /* Twitch Friends */
+        .friends-team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .friend-streamer-card {
+            background: var(--bg-surface);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid var(--border-glass);
+            text-align: left;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .friend-streamer-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-glass-hover);
+        }
+
+        .friend-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(155, 77, 255, 0.22);
+            border: 2px solid var(--emerald);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .friend-info-block h4 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .friend-info-block p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--emerald);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .status-dot.offline {
+            background-color: #716887;
+            box-shadow: none;
+        }
+
+        /* Arcade Menu */
+        .games-menu-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .game-selection-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            width: 320px;
+            padding: 32px 24px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .game-selection-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--border-glass-hover);
+        }
+
+        .game-selection-card i {
+            font-size: 3.1rem;
+            color: var(--emerald);
+            margin-bottom: 14px;
+        }
+
+        .game-selection-card h3 {
+            color: var(--text-main);
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .game-selection-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .play-now-lbl {
+            background: var(--emerald);
+            color: #0b0713;
+            font-weight: 800;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        /* Arcade Viewport */
+        .game-play-window {
+            display: none;
+            max-width: 490px;
+            width: 100%;
+            min-height: 760px;
+            background: linear-gradient(180deg, #1b102f 0%, #110920 100%);
+            border: 1px solid var(--border-glass);
+            border-radius: 36px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+            margin: 14px auto 0;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-top-controls {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            display: flex;
+            gap: 10px;
+            z-index: 120;
+        }
+
+        .game-icon-btn {
+            width: 46px;
+            height: 46px;
+            background: var(--violet);
+            border-radius: 50%;
+            box-shadow: 0 5px 0 #4d0099, 0 8px 16px rgba(0, 0, 0, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            font-size: 1.15rem;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .game-icon-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #4d0099;
+        }
+
+        .game-icon-btn.muted {
+            background: #3a2d52;
+            box-shadow: 0 5px 0 #1f1630;
+            color: #cbbfe6;
+        }
+
+        .settings-menu-overlay {
+            display: none;
+            position: absolute;
+            top: 78px;
+            right: 22px;
+            background: var(--bg-surface-strong);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 10px;
+            z-index: 200;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .settings-menu-overlay button {
+            display: block;
+            width: 100%;
+            padding: 9px 18px;
+            background: var(--danger);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .brand-logo-badge {
+            background: linear-gradient(135deg, #a855f7 0%, #6d28d9 100%);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 32px;
+            box-shadow: 0 12px 30px rgba(109, 40, 217, 0.45);
+            width: 92%;
+            margin: 120px auto 36px;
+            padding: 24px 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            color: #ffffff;
+        }
+
+        .brand-logo-badge .arrow-indicator {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .brand-logo-badge .title-text-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .brand-logo-badge .top-row-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .embedded-gold-token {
+            width: 28px;
+            height: 28px;
+            background: radial-gradient(circle, #ffe066 0%, #f59e0b 100%);
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .brand-logo-badge .main-drop-heading {
+            font-size: 3.1rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            line-height: 0.96;
+            margin-top: 4px;
+        }
+
+        .game-3d-btn {
+            background: var(--violet);
+            border: none;
+            border-radius: 22px;
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 800;
+            padding: 13px 58px;
+            cursor: pointer;
+            box-shadow: 0 7px 0 #4d0099, 0 14px 28px rgba(77, 0, 153, 0.45);
+            text-transform: uppercase;
+            display: inline-block;
+            margin-top: 112px;
+            letter-spacing: 1px;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .game-3d-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #4d0099;
+        }
+
+        /* Plinko Board */
+        .plinko-viewport-container {
+            width: 100%;
+            height: 490px;
+            background: linear-gradient(180deg, #7c1cd6 0%, #5810a8 100%);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            position: relative;
+            overflow: hidden;
+            display: none;
+            margin-top: 52px;
+        }
+
+        .plinko-top-channels {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 18px;
+            position: absolute;
+            top: 14px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .drop-channel-selector {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            width: 32px;
+            height: 30px;
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+
+        .drop-channel-selector:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: var(--emerald);
+            color: #0b0713;
+        }
+
+        .drop-channel-selector:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .plinko-peg {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            z-index: 4;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+        }
+
+        .plinko-coin-token {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: radial-gradient(circle, #ffd700 40%, #ffa500 100%);
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            z-index: 20;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+            transform: translate(-50%, -50%);
+        }
+
+        .plinko-bottom-divider-slats {
+            display: flex;
+            position: absolute;
+            bottom: 0;
+            left: 16px;
+            right: 16px;
+            height: 44px;
+            z-index: 6;
+            justify-content: space-between;
+        }
+
+        .board-slat-divider {
+            width: 3px;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .plinko-external-bins-rack {
+            display: none;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .multiplier-bin-slot {
+            flex: 1;
+            height: 78px;
+            background: #5b14a8;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .multiplier-bin-slot.accent-purple {
+            background: #8b3dff;
+            border-color: rgba(0, 230, 118, 0.45);
+        }
+
+        .multiplier-bin-slot span {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        @keyframes slotHitPulse {
+            0% { background-color: var(--emerald); transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .multiplier-bin-slot.hit-active {
+            animation: slotHitPulse 0.42s ease-out forwards;
+        }
+
+        .plinko-alert-status-banner {
+            margin-top: 12px;
+            height: 26px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-alert-win { color: var(--emerald); }
+        .status-alert-fail { color: var(--danger); }
+
+        .plinko-footer-dash {
+            display: none;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 16px;
+            width: 100%;
+        }
+
+        .pill-display-card {
+            background: var(--violet);
+            box-shadow: 0 5px 0 #4d0099;
+            border-radius: 20px;
+            flex: 1;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #ffffff;
+            font-size: 1.2rem;
+        }
+
+        /* Cups Arena */
+        .cups-game-arena {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 490px;
+            background: linear-gradient(180deg, #7c1cd6 0%, #4e0f96 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 24px;
+            position: relative;
+            padding-top: 32px;
+            margin-top: 52px;
+        }
+
+        .app-score-badge {
+            font-size: 1.05rem;
+            color: #ffffff;
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .cups-stage {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            height: 290px;
+            margin-top: 36px;
+        }
+
+        .cup-slot {
+            position: absolute;
+            bottom: 18px;
+            width: 112px;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .shuffle-cup {
+            width: 102px;
+            height: 144px;
+            background: linear-gradient(180deg, #4b239c 0%, #c034e6 100%);
+            clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .shuffle-cup::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 15%;
+            width: 70%;
+            height: 18px;
+            background-color: #210d42;
+            border-radius: 50%;
+        }
+
+        .shuffle-cup::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 7px;
+            background-color: #ffffff;
+        }
+
+        .shuffle-cup.lifted {
+            transform: translateY(-64px);
+        }
+
+        .cup-shadow-floor {
+            width: 116px;
+            height: 20px;
+            background-color: rgba(24, 5, 48, 0.55);
+            border-radius: 50%;
+            margin-top: -6px;
+            z-index: 2;
+        }
+
+        #pingu-target-coin {
+            width: 38px;
+            height: 38px;
+            background: radial-gradient(circle, #ffd700 40%, #ff9f00 100%);
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 24px;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.05rem;
+            z-index: 6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            transform: translateX(-50%);
+            transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Wave Transition */
+        .wave-overlay {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2d0b54 0%, #6d28d9 100%);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: left 0.42s cubic-bezier(0.76, 0, 0.24, 1);
+            pointer-events: none;
+        }
+
+        .wave-logo {
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            border: 4px solid var(--emerald);
+            transform: scale(0.3);
+            opacity: 0;
+            object-fit: cover;
+        }
+
+        .wave-overlay.active .wave-logo {
+            animation: growLogo 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes growLogo {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .wave-overlay.active { left: 0; }
+        .wave-overlay.exit { left: 100%; }
+
+        /* Modal Drawer for Merch & Legal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 3, 12, 0.78);
+            backdrop-filter: blur(10px);
+            z-index: 1500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #170e29;
+            border: 1px solid var(--border-glass);
+            border-radius: 26px;
+            max-width: 480px;
+            width: 100%;
+            padding: 28px;
+            text-align: left;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-glass);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .modal-card h3 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .modal-card p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn-primary {
+            background: var(--emerald);
+            color: #0b0713;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .modal-btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-glass);
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        /* Toast notification */
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: #1b1130;
+            border: 1px solid var(--emerald);
+            color: var(--text-main);
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            z-index: 2000;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5);
+            transition: transform 0.28s ease;
+        }
+
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            width: 100%;
+            border-top: 1px solid var(--border-glass);
+            background: #080510;
+        }
+
+        .footer-nav-strip {
+            text-align: center;
+            padding: 14px 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .footer-nav-strip a {
+            color: var(--text-muted);
+            text-decoration: none;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: color 0.15s ease;
+        }
+
+        .footer-nav-strip a:hover {
+            color: var(--emerald);
+        }
+
+        .footer-main-panel {
+            padding: 28px 36px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 900;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .footer-brand-wrap img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--violet);
+            object-fit: cover;
+        }
+
+        .footer-copyright {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        .footer-scroll-top {
+            position: absolute;
+            right: 36px;
+            bottom: 26px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .footer-scroll-top:hover {
+            border-color: var(--emerald);
+            color: var(--emerald);
+        }
+
+        @media (max-width: 960px) {
+            .hero-content {
+                flex-direction: column;
+                padding: 0 20px;
+            }
+            .hero-stream-side {
+                height: 310px;
+            }
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+            nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                background: rgba(13, 8, 24, 0.96);
+                backdrop-filter: blur(18px);
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--border-glass);
+                gap: 6px;
+            }
+            nav.open {
+                display: flex;
+            }
+            nav a {
+                width: 100%;
+                text-align: left;
+                padding: 12px 16px;
+            }
+            .footer-scroll-top {
+                position: static;
+                margin-top: 8px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 14px 20px;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .game-play-window {
+                border-radius: 26px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Wave Transition -->
+    <div id="wave-screen" class="wave-overlay" aria-hidden="true">
+        <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="" class="wave-logo">
+    </div>
+
+    <!-- Header -->
+    <header>
+        <button type="button" onclick="showPage('home')" class="logo-area">
+            <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="FluffestPingu Logo">
+            <span>FluffestPingu</span>
+        </button>
+
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileNav()" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <nav id="main-nav">
+            <a id="nav-home" onclick="showPage('home')" class="active">HOME</a>
+            <a id="nav-stream" onclick="showPage('stream-stuff')">STREAM STUFF</a>
+            <a id="nav-merch" onclick="showPage('merch-store')">MERCH</a>
+            <a id="nav-challenges" onclick="showPage('challenges')">CHALLENGES</a>
+            <a id="nav-downloads" onclick="showPage('downloads')">DOWNLOADS</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section" id="home-hero">
+        <div class="hero-content">
+            <div class="hero-profile-side">
+                <div class="avatar-wrap">
+                    <div class="avatar-container">
+                        <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="FluffestPingu Avatar">
+                    </div>
+                    <span class="live-pill">Twitch Hub</span>
+                </div>
+                <h1>FLUFFESTPINGU</h1>
+                <p class="subtitle">UK Variety Streamer // Hyper &amp; Pinguathon Streamer</p>
+                <p class="contact-info">Contact: <a href="mailto:fluffestpingulive@gmail.com">fluffestpingulive@gmail.com</a></p>
+
+                <div class="social-icons">
+                    <a href="https://discord.gg/tZ6pCSKhYQ" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="fab fa-discord"></i></a>
+                    <a href="https://twitch.tv/fluffestpinguontwitch" target="_blank" rel="noopener noreferrer" aria-label="Twitch"><i class="fab fa-twitch"></i></a>
+                    <a href="https://tiktok.com/@fluffestpingu" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+
+            <div class="hero-stream-side">
+                <div id="twitch-player-viewport" style="width: 100%; height: 100%;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Hub Grid -->
+    <main class="cards-section" id="home-grid">
+        <div class="cards-grid">
+            <div onclick="showPage('stream-stuff')" class="card"><i class="fas fa-tv"></i><h2>STREAM STUFF</h2></div>
+            <div onclick="showPage('merch-store')" class="card"><i class="fas fa-shopping-bag"></i><h2>MERCH STORE</h2></div>
+            <div onclick="showPage('merch-photos')" class="card"><i class="fas fa-camera"></i><h2>MERCH PHOTOS</h2></div>
+            <div onclick="showPage('challenges')" class="card"><i class="fas fa-trophy"></i><h2>CHALLENGES</h2></div>
+            <div onclick="showPage('trading-cards')" class="card"><i class="fas fa-id-card"></i><h2>TRADING CARDS</h2></div>
+            <div onclick="showPage('downloads')" class="card"><i class="fas fa-download"></i><h2>DOWNLOADS</h2></div>
+            <div onclick="showPage('mini-games')" class="card"><i class="fas fa-gamepad"></i><h2>MINI GAMES</h2></div>
+            <div onclick="showPage('playlist')" class="card"><i class="fas fa-music"></i><h2>PLAYLIST</h2></div>
+            <div onclick="showPage('twitch-friends')" class="card"><i class="fas fa-users"></i><h2>TWITCH FRIENDS</h2></div>
+        </div>
+    </main>
+
+    <!-- Dynamic View Panel -->
+    <section id="view-panel" class="page-content-view">
+        <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="FluffestPingu Logo" class="panel-logo">
+        <h2 id="panel-title">Stream Stuff</h2>
+        <p id="panel-description" class="desc-text">Weekly broadcast times, hardware specs, and community hubs.</p>
+
+        <!-- 1. Stream Stuff -->
+        <div id="stream-stuff-container" class="hidden">
+            <div class="content-showcase-grid">
+                <div class="generic-info-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Weekly Schedule</h3>
+                    <ul>
+                        <li><span>Monday</span> <strong>6:00 PM BST</strong></li>
+                        <li><span>Wednesday</span> <strong>6:00 PM BST</strong></li>
+                        <li><span>Friday (Community)</span> <strong>7:00 PM BST</strong></li>
+                        <li><span>Saturday (Pinguathon)</span> <strong>2:00 PM BST</strong></li>
+                    </ul>
+                </div>
+                <div class="generic-info-card">
+                    <h3><i class="fas fa-microchip"></i> Stream Rig Specs</h3>
+                    <ul>
+                        <li><span>Processor</span> <strong>AMD Ryzen 9 5900X</strong></li>
+                        <li><span>Graphics Card</span> <strong>NVIDIA RTX 4070 Ti</strong></li>
+                        <li><span>Memory RAM</span> <strong>32GB DDR4 Corsair Vengeance</strong></li>
+                        <li><span>Audio Chain</span> <strong>Shure SM7B + GoXLR</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Merch Store -->
+        <div id="merch-store-container" class="hidden">
+            <div class="content-showcase-grid">
+                <div class="merch-item-card">
+                    <div class="merch-thumb"><i class="fas fa-tshirt"></i></div>
+                    <h3>Pingu Classic Hoodie</h3>
+                    <p class="merch-price">&pound;34.99</p>
+                    <button type="button" class="buy-item-btn" onclick="openMerchModal('Pingu Classic Hoodie', '&pound;34.99', 'Heavyweight fleece hoodie with embroidered FluffestPingu crest. Sizes S–XXL.')">Inspect Item</button>
+                </div>
+                <div class="merch-item-card">
+                    <div class="merch-thumb"><i class="fas fa-mug-hot"></i></div>
+                    <h3>Hyper Pingu Mug</h3>
+                    <p class="merch-price">&pound;12.49</p>
+                    <button type="button" class="buy-item-btn" onclick="openMerchModal('Hyper Pingu Mug', '&pound;12.49', '11oz ceramic stream mug with wrap-around Hyper Pingu artwork. Dishwasher safe.')">Inspect Item</button>
+                </div>
+                <div class="merch-item-card">
+                    <div class="merch-thumb"><i class="fas fa-circle-notch"></i></div>
+                    <h3>Pingu Acrylic Coasters (4-Pack)</h3>
+                    <p class="merch-price">&pound;9.99</p>
+                    <button type="button" class="buy-item-btn" onclick="openMerchModal('Pingu Acrylic Coasters (4-Pack)', '&pound;9.99', 'Glossy scratch-resistant acrylic coasters with non-slip backing.')">Inspect Item</button>
+                </div>
+                <div class="merch-item-card">
+                    <div class="merch-thumb"><i class="fas fa-scroll"></i></div>
+                    <h3>Pro Gaming Desk Mat</h3>
+                    <p class="merch-price">&pound;24.99</p>
+                    <button type="button" class="buy-item-btn" onclick="openMerchModal('Pro Gaming Desk Mat', '&pound;24.99', '900x400mm micro-weave speed surface with stitched anti-fray edges.')">Inspect Item</button>
+                </div>
+                <div class="merch-item-card">
+                    <div class="merch-thumb"><i class="fas fa-images"></i></div>
+                    <h3>Hyper Emote Sticker Pack</h3>
+                    <p class="merch-price">&pound;4.99</p>
+                    <button type="button" class="buy-item-btn" onclick="openMerchModal('Hyper Emote Sticker Pack', '&pound;4.99', 'Weatherproof vinyl chat emotes for laptops, bottles, and consoles.')">Inspect Item</button>
+                </div>
+                <div class="merch-item-card">
+                    <div class="merch-thumb"><i class="fas fa-key"></i></div>
+                    <h3>Pinguathon Charm Keychain</h3>
+                    <p class="merch-price">&pound;6.49</p>
+                    <button type="button" class="buy-item-btn" onclick="openMerchModal('Pinguathon Charm Keychain', '&pound;6.49', 'Double-sided enamel keyring with gold clasp hardware.')">Inspect Item</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Merch Photos -->
+        <div id="merch-photos-container" class="hidden">
+            <div class="photo-gallery-grid">
+                <div class="gallery-photo-box">
+                    <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="CommunityPingu1 showcase">
+                    <div class="photo-tag">@CommunityPingu1</div>
+                </div>
+                <div class="gallery-photo-box">
+                    <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="StreamFan99 showcase">
+                    <div class="photo-tag">@StreamFan99</div>
+                </div>
+                <div class="gallery-photo-box">
+                    <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="PinguModSquad showcase">
+                    <div class="photo-tag">@PinguModSquad</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Challenges -->
+        <div id="challenges-container" class="hidden">
+            <div style="max-width: 820px; margin: 0 auto; text-align: left;">
+                <div class="challenge-row">
+                    <div>
+                        <strong>Follower Goal</strong>
+                        <p>Unlocks custom stream alert overlays and scene packs</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:14px; flex:1; justify-content:flex-end;">
+                        <div class="prog-container"><div class="prog-fill" style="width: 85%;"></div></div>
+                        <strong>850 / 1,000</strong>
+                    </div>
+                </div>
+                <div class="challenge-row">
+                    <div>
+                        <strong>Sub Goal (Pinguathon)</strong>
+                        <p>Triggers a 12-hour marathon co-op &amp; horror stream</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:14px; flex:1; justify-content:flex-end;">
+                        <div class="prog-container"><div class="prog-fill" style="width: 60%;"></div></div>
+                        <strong>60 / 100</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Trading Cards -->
+        <div id="trading-cards-container" class="hidden">
+            <div class="cards-binder-grid">
+                <div class="trading-card-item">
+                    <span class="rarity-badge" style="background:#ff5252; color:#ffffff;">Legendary</span>
+                    <div class="card-art-frame">&#128081;</div>
+                    <h4>Golden Pingu</h4>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">Dropped during 50+ bit cheers</p>
+                </div>
+                <div class="trading-card-item" style="border-color: rgba(155, 77, 255, 0.7);">
+                    <span class="rarity-badge" style="background:#9b4dff; color:#ffffff;">Epic</span>
+                    <div class="card-art-frame">&#9889;</div>
+                    <h4>Hyper Active Mode</h4>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">Redeemed via channel points</p>
+                </div>
+                <div class="trading-card-item" style="border-color: rgba(0, 230, 118, 0.7);">
+                    <span class="rarity-badge" style="background:#00e676; color:#0b0713;">Common</span>
+                    <div class="card-art-frame">&#128031;</div>
+                    <h4>Fish Snack Pingu</h4>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">Standard lurker claim drop</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Downloads -->
+        <div id="downloads-container" class="hidden">
+            <div style="max-width: 740px; margin: 0 auto;">
+                <div class="download-item-bar">
+                    <div>
+                        <strong>Desktop Stream Wallpapers</strong>
+                        <p>4K UHD high-resolution background bundle</p>
+                    </div>
+                    <a href="#" class="dl-btn" onclick="event.preventDefault(); triggerDownloadNotice('Desktop Stream Wallpapers (45MB)');"><i class="fas fa-arrow-down"></i> ZIP (45MB)</a>
+                </div>
+                <div class="download-item-bar">
+                    <div>
+                        <strong>Custom Twitch Emote Templates</strong>
+                        <p>Layered PSD source files for fan submissions</p>
+                    </div>
+                    <a href="#" class="dl-btn" onclick="event.preventDefault(); triggerDownloadNotice('Custom Twitch Emote Templates (12MB)');"><i class="fas fa-arrow-down"></i> PSD (12MB)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. Mini Games Arcade -->
+        <div id="mini-games-hub" class="hidden">
+            <div class="games-menu-wrapper" id="arcade-selection-menu">
+                <div class="game-selection-card" onclick="openGame('drop')">
+                    <i class="fas fa-coins"></i>
+                    <h3>Pingu Plinko Drop</h3>
+                    <p>Bounce coins through peg fields into multiplier slots with synthesized audio.</p>
+                    <span class="play-now-lbl">Launch Game</span>
+                </div>
+                <div class="game-selection-card" onclick="openGame('shuffle')">
+                    <i class="fas fa-random"></i>
+                    <h3>Pingu Coin Cups</h3>
+                    <p>Watch the live animated cup shuffle and track the golden Pingu coin.</p>
+                    <span class="play-now-lbl">Launch Game</span>
+                </div>
+            </div>
+
+            <div id="app-game-viewport" class="game-play-window">
+                <div class="game-top-controls">
+                    <button type="button" class="game-icon-btn" id="audio-toggle-btn" onclick="toggleSoundMute()" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button type="button" class="game-icon-btn" onclick="toggleSettingsMenu()" title="Game Options" aria-label="Game Options">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+                <div id="settings-dropdown" class="settings-menu-overlay">
+                    <button type="button" onclick="closeActiveGames()">Quit to Arcade</button>
+                </div>
+
+                <div class="brand-logo-badge id-banner-drop hidden">
+                    <span class="arrow-indicator">&darr;</span>
+                    <div class="title-text-block">
+                        <span class="top-row-title">Pingu C<span class="embedded-gold-token">&#128039;</span>in</span>
+                        <span class="main-drop-heading">Drop</span>
+                    </div>
+                    <span class="arrow-indicator">&darr;</span>
+                </div>
+
+                <div class="brand-logo-badge id-banner-shuffle hidden">
+                    <span class="arrow-indicator">&#9889;</span>
+                    <div class="title-text-block">
+                        <span class="top-row-title">Pingu C<span class="embedded-gold-token">&#128039;</span>in</span>
+                        <span class="main-drop-heading">Cups</span>
+                    </div>
+                    <span class="arrow-indicator">&#9889;</span>
+                </div>
+
+                <div id="plinko-board-frame" class="plinko-viewport-container">
+                    <div class="plinko-top-channels">
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(1)">1</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(2)">2</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(3)">3</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(4)">4</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(5)">5</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(6)">6</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(7)">7</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(8)">8</button>
+                        <button type="button" class="drop-channel-selector" onclick="spawnPlinkoCoin(9)">9</button>
+                    </div>
+                    <div id="pegs-layer"></div>
+                    <div class="plinko-bottom-divider-slats">
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                        <div class="board-slat-divider"></div>
+                    </div>
+                </div>
+
+                <div id="plinko-bins-rack" class="plinko-external-bins-rack">
+                    <div class="multiplier-bin-slot" id="bin-0"><span>500</span></div>
+                    <div class="multiplier-bin-slot" id="bin-1"><span>0</span></div>
+                    <div class="multiplier-bin-slot" id="bin-2"><span>1K</span></div>
+                    <div class="multiplier-bin-slot accent-purple" id="bin-3"><span>0</span></div>
+                    <div class="multiplier-bin-slot accent-purple" id="bin-4"><span>2K</span></div>
+                    <div class="multiplier-bin-slot" id="bin-5"><span>0</span></div>
+                    <div class="multiplier-bin-slot" id="bin-6"><span>1K</span></div>
+                    <div class="multiplier-bin-slot" id="bin-7"><span>0</span></div>
+                    <div class="multiplier-bin-slot" id="bin-8"><span>500</span></div>
+                </div>
+
+                <div id="plinko-alert-banner" class="plinko-alert-status-banner"></div>
+
+                <div id="plinko-footer" class="plinko-footer-dash">
+                    <div class="pill-display-card" id="plinko-score-display">0</div>
+                    <div class="pill-display-card" id="plinko-drops-display">X 5</div>
+                </div>
+
+                <div id="cups-game-arena" class="cups-game-arena">
+                    <div id="shuffle-status-msg" class="app-score-badge">Find the hidden Coin!</div>
+                    <div class="cups-stage" id="cups-stage">
+                        <div id="pingu-target-coin">&#128039;</div>
+                        <div class="cup-slot" id="cup-slot-0" style="left: 14px;">
+                            <div id="cup0" class="shuffle-cup" onclick="selectCup(0)"></div>
+                            <div class="cup-shadow-floor"></div>
+                        </div>
+                        <div class="cup-slot" id="cup-slot-1" style="left: 139px;">
+                            <div id="cup1" class="shuffle-cup" onclick="selectCup(1)"></div>
+                            <div class="cup-shadow-floor"></div>
+                        </div>
+                        <div class="cup-slot" id="cup-slot-2" style="left: 264px;">
+                            <div id="cup2" class="shuffle-cup" onclick="selectCup(2)"></div>
+                            <div class="cup-shadow-floor"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="game-3d-btn" id="app-main-play-btn" onclick="triggerActiveGameStart()">Play</button>
+            </div>
+        </div>
+
+        <!-- 8. Spotify Playlists -->
+        <div id="spotify-playlist-container" class="hidden">
+            <div class="spotify-playlists-grid">
+                <div class="spotify-embed-container">
+                    <iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/5DNQNv7bbgZLYQ15BIYIYJ?utm_source=generator" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+                <div class="spotify-embed-container">
+                    <iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/5NvsN1QfGhrgTJIMAK8n9w?utm_source=generator" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. Twitch Friends -->
+        <div id="twitch-friends-container" class="hidden">
+            <div class="friends-team-grid">
+                <a href="https://twitch.tv/MisterVloop" target="_blank" rel="noopener noreferrer" class="friend-streamer-card">
+                    <div class="friend-avatar">&#128081;</div>
+                    <div class="friend-info-block">
+                        <h4>MisterVloop</h4>
+                        <p><span class="status-dot"></span>Streaming Variety</p>
+                    </div>
+                </a>
+                <a href="https://twitch.tv/DanNPDog" target="_blank" rel="noopener noreferrer" class="friend-streamer-card">
+                    <div class="friend-avatar">&#128054;</div>
+                    <div class="friend-info-block">
+                        <h4>DanNPDog</h4>
+                        <p><span class="status-dot"></span>Playing Retro Games</p>
+                    </div>
+                </a>
+                <a href="https://twitch.tv/fluffestpinguontwitch" target="_blank" rel="noopener noreferrer" class="friend-streamer-card">
+                    <div class="friend-avatar">&#128039;</div>
+                    <div class="friend-info-block">
+                        <h4>PinguCollabSquad</h4>
+                        <p><span class="status-dot offline"></span>Offline</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <button type="button" class="back-btn" id="global-back-home-btn" onclick="showPage('home')">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </button>
+    </section>
+
+    <!-- Info / Merch Modal -->
+    <div id="info-modal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <button type="button" class="modal-close" onclick="closeInfoModal()" aria-label="Close modal">&times;</button>
+            <h3 id="modal-title">Title</h3>
+            <p id="modal-body">Details</p>
+            <div class="modal-actions" id="modal-actions"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-nav-strip">
+            <a onclick="showPage('home')">HOME</a> &middot;
+            <a onclick="showPage('stream-stuff')">SCHEDULE</a> &middot;
+            <a onclick="openLegalModal('terms')">TERMS &amp; CONDITIONS</a> &middot;
+            <a onclick="openLegalModal('privacy')">PRIVACY POLICY</a>
+        </div>
+        <div class="footer-main-panel">
+            <div class="footer-brand-wrap">
+                <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/f08c774a-00ca-4cee-aa31-d2415b691e10-profile_image-150x150.png" alt="Footer Logo">
+                <span>FluffestPingu</span>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2026 FLUFFESTPINGU. All rights reserved.
+            </div>
+            <button type="button" class="footer-scroll-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" title="Scroll to Top" aria-label="Scroll to Top">
+                <i class="fas fa-chevron-up"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Twitch Player -->
+    <script src="https://player.twitch.tv/js/embed/v1.js"></script>
+    <script>
+        (function() {
+            const parents = ['localhost', '127.0.0.1', 'sites.google.com', 'www.gstatic.com'];
+            if (window.location.hostname) parents.push(window.location.hostname);
+            if (window.location.host) parents.push(window.location.host);
+            const cleanParents = [...new Set(parents)].filter(Boolean);
+
+            if (window.Twitch && window.Twitch.Player) {
+                new Twitch.Player('twitch-player-viewport', {
+                    channel: 'fluffestpinguontwitch',
+                    width: '100%',
+                    height: '100%',
+                    parent: cleanParents,
+                    muted: true,
+                    autoplay: true
+                });
+            }
+        })();
+    </script>
+
+    <!-- Web Audio API Sound Engine -->
+    <script>
+        const SoundEngine = (() => {
+            let ctx = null;
+            let muted = false;
+            let lastPegSoundAt = 0;
+
+            function ensureCtx() {
+                if (muted) return null;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!ctx) ctx = new AudioCtx();
+                if (ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function tone({ freq = 440, endFreq = null, duration = 0.12, type = 'sine', gainPeak = 0.14, delay = 0 }) {
+                const audio = ensureCtx();
+                if (!audio) return;
+                const now = audio.currentTime + delay;
+                const osc = audio.createOscillator();
+                const gain = audio.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq !== null) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+                }
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(audio.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            }
+
+            return {
+                isMuted: () => muted,
+                toggleMute: () => {
+                    muted = !muted;
+                    if (!muted) tone({ freq: 580, endFreq: 760, duration: 0.09, type: 'triangle', gainPeak: 0.1 });
+                    return muted;
+                },
+                channelClick: () => tone({ freq: 620, endFreq: 840, duration: 0.07, type: 'triangle', gainPeak: 0.11 }),
+                pegBounce: () => {
+                    const nowMs = performance.now();
+                    if (nowMs - lastPegSoundAt < 42) return;
+                    lastPegSoundAt = nowMs;
+                    const base = 540 + Math.random() * 260;
+                    tone({ freq: base, endFreq: base * 0.72, duration: 0.055, type: 'sine', gainPeak: 0.08 });
+                },
+                binWin: (big = false) => {
+                    const notes = big ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+                    notes.forEach((n, idx) => tone({ freq: n, duration: 0.16, type: 'triangle', gainPeak: 0.14, delay: idx * 0.07 }));
+                },
+                binZero: () => tone({ freq: 210, endFreq: 115, duration: 0.24, type: 'sawtooth', gainPeak: 0.08 }),
+                gameOverWin: () => {
+                    [587.33, 739.99, 880, 1174.66].forEach((n, idx) => tone({ freq: n, duration: 0.22, type: 'triangle', gainPeak: 0.15, delay: idx * 0.09 }));
+                },
+                gameOverLose: () => {
+                    [330, 293.66, 246.94, 196].forEach((n, idx) => tone({ freq: n, duration: 0.2, type: 'sine', gainPeak: 0.11, delay: idx * 0.11 }));
+                },
+                cupLift: () => tone({ freq: 280, endFreq: 560, duration: 0.16, type: 'sine', gainPeak: 0.11 }),
+                cupShuffle: (step = 0) => tone({ freq: 240 + (step % 3) * 55, endFreq: 420, duration: 0.13, type: 'triangle', gainPeak: 0.09 }),
+                cupSelect: () => tone({ freq: 500, endFreq: 680, duration: 0.09, type: 'sine', gainPeak: 0.12 }),
+                cupWin: () => {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => tone({ freq: n, duration: 0.18, type: 'triangle', gainPeak: 0.15, delay: idx * 0.075 }));
+                },
+                cupMiss: () => tone({ freq: 190, endFreq: 110, duration: 0.28, type: 'sawtooth', gainPeak: 0.09 })
+            };
+        })();
+
+        function toggleSoundMute() {
+            const isMuted = SoundEngine.toggleMute();
+            const btn = document.getElementById('audio-toggle-btn');
+            const icon = btn.querySelector('i');
+            btn.classList.toggle('muted', isMuted);
+            icon.className = isMuted ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+            showToast(isMuted ? 'Arcade sound muted' : 'Arcade sound enabled');
+        }
+    </script>
+
+    <!-- App & Minigames Logic -->
+    <script>
+        const CUP_SLOT_X = [14, 139, 264];
+        const CUP_COIN_X = [70, 195, 320];
+
+        let currentActiveGameType = null;
+        let shuffleSequenceActive = false;
+        let cupLocations = [0, 1, 2]; // cupLocations[visualSlot] = cupId
+        let winningCupId = 0;
+        let shuffleTimeouts = [];
+
+        let bankScore = 0;
+        let remainingDrops = 5;
+        let activeCoinsInFlight = [];
+        let plinkoEngineTicker = null;
+        let pegPositionsList = [];
+        let alertBannerTimeout = null;
+
+        const BIN_VALUES = [500, 0, 1000, 0, 2000, 0, 1000, 0, 500];
+        const BIN_LABELS = ['500', '0', '1K', '0', '2K', '0', '1K', '0', '500'];
+
+        function toggleMobileNav() {
+            document.getElementById('main-nav').classList.toggle('open');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-banner');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        function openMerchModal(name, price, summary) {
+            document.getElementById('modal-title').textContent = `${name} — ${price}`;
+            document.getElementById('modal-body').textContent = summary;
+            document.getElementById('modal-actions').innerHTML = `
+                <a class="modal-btn-primary" href="https://twitch.tv/fluffestpinguontwitch" target="_blank" rel="noopener noreferrer">Open Creator Store</a>
+                <button type="button" class="modal-btn-secondary" onclick="closeInfoModal()">Close</button>
+            `;
+            document.getElementById('info-modal').classList.add('open');
+        }
+
+        function openLegalModal(type) {
+            if (type === 'terms') {
+                document.getElementById('modal-title').textContent = 'Terms & Conditions';
+                document.getElementById('modal-body').textContent = 'All fan submissions, trading card collectibles, and arcade scores on FluffestPinguOnTwitch are for community entertainment. External merch storefronts handle order fulfillment and returns.';
+            } else {
+                document.getElementById('modal-title').textContent = 'Privacy Policy';
+                document.getElementById('modal-body').textContent = 'This hub does not sell personal data. Embedded Twitch and Spotify players are subject to their respective privacy policies, and arcade audio runs locally via Web Audio API.';
+            }
+            document.getElementById('modal-actions').innerHTML = `
+                <button type="button" class="modal-btn-primary" onclick="closeInfoModal()">Got It</button>
+            `;
+            document.getElementById('info-modal').classList.add('open');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.remove('open');
+        }
+
+        function handleBackdropClick(e) {
+            if (e.target.id === 'info-modal') closeInfoModal();
+        }
+
+        function triggerDownloadNotice(packName) {
+            showToast(`Preparing download: ${packName}`);
+        }
+
+        function showPage(pageId) {
+            document.getElementById('main-nav').classList.remove('open');
+            const waveScreen = document.getElementById('wave-screen');
+            const homeHero = document.getElementById('home-hero');
+            const homeGrid = document.getElementById('home-grid');
+            const viewPanel = document.getElementById('view-panel');
+
+            [
+                'stream-stuff-container',
+                'merch-store-container',
+                'merch-photos-container',
+                'challenges-container',
+                'trading-cards-container',
+                'downloads-container',
+                'mini-games-hub',
+                'spotify-playlist-container',
+                'twitch-friends-container'
+            ].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+            closeActiveGames();
+
+            waveScreen.style.transition = 'none';
+            waveScreen.classList.remove('active', 'exit');
+            waveScreen.offsetHeight;
+            waveScreen.style.transition = 'left 0.42s cubic-bezier(0.76, 0, 0.24, 1)';
+            waveScreen.classList.add('active');
+
+            setTimeout(() => {
+                document.querySelectorAll('nav a').forEach(el => el.classList.remove('active'));
+
+                if (pageId === 'home') {
+                    homeHero.style.display = 'block';
+                    homeGrid.classList.remove('hidden');
+                    viewPanel.style.display = 'none';
+                    document.getElementById('nav-home').classList.add('active');
+                } else {
+                    homeHero.style.display = 'none';
+                    homeGrid.classList.add('hidden');
+
+                    const meta = {
+                        'stream-stuff': ['Stream Stuff', 'Weekly broadcast timetables, Pinguathon slots, and rig specifications.', 'stream-stuff-container', 'nav-stream'],
+                        'merch-store': ['Merch Store', 'Official apparel, desk accessories, and collector items from the Pingu catalog.', 'merch-store-container', 'nav-merch'],
+                        'merch-photos': ['Merch Photos', 'Community snapshots showing off official stream gear.', 'merch-photos-container', null],
+                        'challenges': ['Challenges', 'Active broadcast targets and community milestone progress.', 'challenges-container', 'nav-challenges'],
+                        'trading-cards': ['Trading Cards', 'Digital collector cards earned through cheers, lurks, and channel points.', 'trading-cards-container', null],
+                        'downloads': ['Downloads', '4K stream wallpapers and layered emote templates.', 'downloads-container', 'nav-downloads'],
+                        'mini-games': ['Mini Games Arcade', 'Play Plinko Drop and animated Pingu Coin Cups with Web Audio SFX.', 'mini-games-hub', null],
+                        'playlist': ['Stream Playlists', 'Tracks featured live on FluffestPingu broadcasts.', 'spotify-playlist-container', null],
+                        'twitch-friends': ['Twitch Friends', 'Fellow creators, collaborators, and squad members.', 'twitch-friends-container', null]
+                    };
+
+                    const item = meta[pageId];
+                    if (item) {
+                        document.getElementById('panel-title').textContent = item[0];
+                        document.getElementById('panel-description').textContent = item[1];
+                        document.getElementById(item[2]).classList.remove('hidden');
+                        if (item[3]) document.getElementById(item[3]).classList.add('active');
+                    }
+                    viewPanel.style.display = 'block';
+                }
+                setTimeout(() => waveScreen.classList.add('exit'), 200);
+            }, 340);
+        }
+
+        function toggleSettingsMenu() {
+            const menu = document.getElementById('settings-dropdown');
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function openGame(gameType) {
+            SoundEngine.channelClick();
+            document.getElementById('arcade-selection-menu').classList.add('hidden');
+            document.getElementById('global-back-home-btn').classList.add('hidden');
+            document.getElementById('app-game-viewport').style.display = 'block';
+            document.getElementById('settings-dropdown').style.display = 'none';
+
+            currentActiveGameType = gameType;
+            document.querySelectorAll('.brand-logo-badge').forEach(b => b.classList.add('hidden'));
+            document.getElementById('plinko-board-frame').style.display = 'none';
+            document.getElementById('plinko-bins-rack').style.display = 'none';
+            document.getElementById('plinko-alert-banner').style.display = 'none';
+            document.getElementById('plinko-footer').style.display = 'none';
+            document.getElementById('cups-game-arena').style.display = 'none';
+
+            const playBtn = document.getElementById('app-main-play-btn');
+            playBtn.style.display = 'inline-block';
+            playBtn.textContent = 'Play';
+
+            if (gameType === 'drop') {
+                document.querySelector('.id-banner-drop').classList.remove('hidden');
+            } else {
+                document.querySelector('.id-banner-shuffle').classList.remove('hidden');
+            }
+        }
+
+        function closeActiveGames() {
+            clearInterval(plinkoEngineTicker);
+            clearTimeout(alertBannerTimeout);
+            shuffleTimeouts.forEach(t => clearTimeout(t));
+            shuffleTimeouts = [];
+
+            currentActiveGameType = null;
+            shuffleSequenceActive = false;
+            activeCoinsInFlight.forEach(c => c.element.remove());
+            activeCoinsInFlight = [];
+
+            document.getElementById('app-game-viewport').style.display = 'none';
+            document.getElementById('arcade-selection-menu').classList.remove('hidden');
+            document.getElementById('global-back-home-btn').classList.remove('hidden');
+        }
+
+        function triggerActiveGameStart() {
+            SoundEngine.channelClick();
+            document.getElementById('app-main-play-btn').style.display = 'none';
+            if (currentActiveGameType === 'drop') initPlinkoBoardEngine();
+            else if (currentActiveGameType === 'shuffle') initCupsGameEngine();
+        }
+
+        /* Plinko Engine */
+        function initPlinkoBoardEngine() {
+            document.querySelectorAll('.brand-logo-badge').forEach(b => b.classList.add('hidden'));
+            document.getElementById('plinko-board-frame').style.display = 'block';
+            document.getElementById('plinko-bins-rack').style.display = 'flex';
+            document.getElementById('plinko-footer').style.display = 'flex';
+            document.getElementById('plinko-alert-banner').style.display = 'none';
+
+            bankScore = 0;
+            remainingDrops = 5;
+            updatePlinkoDisplays();
+            toggleDropChannels(true);
+
+            const pegsLayer = document.getElementById('pegs-layer');
+            pegsLayer.innerHTML = '';
+            pegPositionsList = [];
+
+            const totalRows = 10;
+            const boardWidth = 416;
+            const xStep = boardWidth / 10;
+
+            for (let r = 0; r < totalRows; r++) {
+                const yPos = 86 + r * 34;
+                const isOdd = r % 2 !== 0;
+                const count = isOdd ? 8 : 9;
+                const startX = isOdd ? xStep : xStep / 2;
+                for (let c = 0; c < count; c++) {
+                    const xPos = startX + c * xStep + 18;
+                    const peg = document.createElement('div');
+                    peg.className = 'plinko-peg';
+                    peg.style.left = xPos + 'px';
+                    peg.style.top = yPos + 'px';
+                    pegsLayer.appendChild(peg);
+                    pegPositionsList.push({ x: xPos, y: yPos });
+                }
+            }
+
+            clearInterval(plinkoEngineTicker);
+            plinkoEngineTicker = setInterval(processPlinkoPhysicsTicks, 20);
+        }
+
+        function updatePlinkoDisplays() {
+            document.getElementById('plinko-score-display').textContent = bankScore;
+            document.getElementById('plinko-drops-display').textContent = 'X ' + remainingDrops;
+        }
+
+        function toggleDropChannels(enable) {
+            document.querySelectorAll('.drop-channel-selector').forEach(btn => {
+                btn.disabled = !enable;
+            });
+        }
+
+        function spawnPlinkoCoin(channelNum) {
+            if (remainingDrops <= 0) return;
+            SoundEngine.channelClick();
+            remainingDrops--;
+            updatePlinkoDisplays();
+            if (remainingDrops === 0) toggleDropChannels(false);
+
+            const board = document.getElementById('plinko-board-frame');
+            const boardWidth = 416;
+            const xStep = boardWidth / 10;
+            const spawnX = channelNum * xStep + 8;
+
+            const coinEl = document.createElement('div');
+            coinEl.className = 'plinko-coin-token';
+            coinEl.style.left = spawnX + 'px';
+            coinEl.style.top = '52px';
+            board.appendChild(coinEl);
+
+            activeCoinsInFlight.push({
+                element: coinEl,
+                x: spawnX,
+                y: 52,
+                vx: (Math.random() - 0.5) * 1.2,
+                vy: 1.5
+            });
+        }
+
+        function processPlinkoPhysicsTicks() {
+            const boardHeight = 490;
+            const coinRadius = 9;
+            const pegRadius = 4;
+
+            for (let i = activeCoinsInFlight.length - 1; i >= 0; i--) {
+                const coin = activeCoinsInFlight[i];
+                coin.vy += 0.24;
+                coin.x += coin.vx;
+                coin.y += coin.vy;
+                coin.vx *= 0.98;
+
+                if (coin.x < 22) { coin.x = 22; coin.vx *= -0.45; }
+                if (coin.x > 422) { coin.x = 422; coin.vx *= -0.45; }
+
+                for (let p = 0; p < pegPositionsList.length; p++) {
+                    const peg = pegPositionsList[p];
+                    const dx = coin.x - peg.x;
+                    const dy = coin.y - peg.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < coinRadius + pegRadius) {
+                        const angle = Math.atan2(dy, dx);
+                        coin.x = peg.x + (coinRadius + pegRadius) * Math.cos(angle);
+                        coin.y = peg.y + (coinRadius + pegRadius) * Math.sin(angle);
+                        const speed = Math.hypot(coin.vx, coin.vy);
+                        coin.vx = Math.cos(angle) * speed * 0.62 + (Math.random() - 0.5) * 0.45;
+                        coin.vy = Math.sin(angle) * speed * 0.62;
+                        SoundEngine.pegBounce();
+                    }
+                }
+
+                if (coin.y >= boardHeight - 12) {
+                    const usableWidth = 400;
+                    const relativeX = coin.x - 16;
+                    let binIndex = Math.floor((relativeX / usableWidth) * 9);
+                    binIndex = Math.max(0, Math.min(8, binIndex));
+
+                    const finalVal = BIN_VALUES[binIndex];
+                    const labelStr = BIN_LABELS[binIndex];
+                    bankScore += finalVal;
+                    updatePlinkoDisplays();
+
+                    const targetBin = document.getElementById('bin-' + binIndex);
+                    targetBin.classList.remove('hit-active');
+                    targetBin.offsetHeight;
+                    targetBin.classList.add('hit-active');
+
+                    if (finalVal > 0) SoundEngine.binWin(finalVal >= 2000);
+                    else SoundEngine.binZero();
+
+                    coin.element.remove();
+                    activeCoinsInFlight.splice(i, 1);
+
+                    if (remainingDrops === 0 && activeCoinsInFlight.length === 0) {
+                        triggerEndGameEvaluation();
+                    } else {
+                        triggerPayoutMessageAlert(finalVal, labelStr);
+                    }
+                } else {
+                    coin.element.style.left = coin.x + 'px';
+                    coin.element.style.top = coin.y + 'px';
+                }
+            }
+        }
+
+        function triggerPayoutMessageAlert(scoreAmount, scoreLabel) {
+            const banner = document.getElementById('plinko-alert-banner');
+            clearTimeout(alertBannerTimeout);
+            banner.className = 'plinko-alert-status-banner';
+            if (scoreAmount > 0) {
+                banner.textContent = `You Win ${scoreLabel}!`;
+                banner.classList.add('status-alert-win');
+            } else {
+                banner.textContent = 'No payout on that drop.';
+                banner.classList.add('status-alert-fail');
+            }
+            banner.style.display = 'flex';
+            alertBannerTimeout = setTimeout(() => { banner.style.display = 'none'; }, 1900);
+        }
+
+        function triggerEndGameEvaluation() {
+            const banner = document.getElementById('plinko-alert-banner');
+            clearTimeout(alertBannerTimeout);
+            banner.className = 'plinko-alert-status-banner';
+            if (bankScore > 0) {
+                banner.textContent = `Round Complete! Total Won: ${bankScore}`;
+                banner.classList.add('status-alert-win');
+                SoundEngine.gameOverWin();
+            } else {
+                banner.textContent = 'Round Complete! Try another drop.';
+                banner.classList.add('status-alert-fail');
+                SoundEngine.gameOverLose();
+            }
+            banner.style.display = 'flex';
+            const btn = document.getElementById('app-main-play-btn');
+            btn.style.display = 'inline-block';
+            btn.textContent = 'Replay';
+        }
+
+        /* Animated Cups Engine */
+        function renderCupPositions() {
+            for (let slot = 0; slot < 3; slot++) {
+                const cupId = cupLocations[slot];
+                const slotEl = document.getElementById('cup-slot-' + cupId);
+                slotEl.style.left = CUP_SLOT_X[slot] + 'px';
+            }
+        }
+
+        function initCupsGameEngine() {
+            shuffleTimeouts.forEach(t => clearTimeout(t));
+            shuffleTimeouts = [];
+
+            document.querySelectorAll('.brand-logo-badge').forEach(b => b.classList.add('hidden'));
+            document.getElementById('cups-game-arena').style.display = 'flex';
+            document.querySelectorAll('.shuffle-cup').forEach(c => c.classList.remove('lifted'));
+
+            cupLocations = [0, 1, 2];
+            renderCupPositions();
+            winningCupId = Math.floor(Math.random() * 3);
+
+            shuffleSequenceActive = true;
+            const msg = document.getElementById('shuffle-status-msg');
+            const coin = document.getElementById('pingu-target-coin');
+
+            msg.textContent = 'Spotting the golden Pingu coin...';
+            coin.style.left = CUP_COIN_X[winningCupId] + 'px';
+            coin.style.display = 'flex';
+
+            shuffleTimeouts.push(setTimeout(() => {
+                SoundEngine.cupLift();
+                document.getElementById('cup' + winningCupId).classList.add('lifted');
+            }, 350));
+
+            shuffleTimeouts.push(setTimeout(() => {
+                document.getElementById('cup' + winningCupId).classList.remove('lifted');
+            }, 1450));
+
+            shuffleTimeouts.push(setTimeout(() => {
+                coin.style.display = 'none';
+                msg.textContent = 'Shuffling cups...';
+            }, 1800));
+
+            const swaps = [
+                [0, 2],
+                [1, 2],
+                [0, 1],
+                [1, 2],
+                [0, 2]
+            ];
+
+            swaps.forEach((pair, idx) => {
+                shuffleTimeouts.push(setTimeout(() => {
+                    const [a, b] = pair;
+                    const temp = cupLocations[a];
+                    cupLocations[a] = cupLocations[b];
+                    cupLocations[b] = temp;
+                    renderCupPositions();
+                    SoundEngine.cupShuffle(idx);
+                }, 2050 + idx * 420));
+            });
+
+            shuffleTimeouts.push(setTimeout(() => {
+                msg.textContent = 'Tap a cup to find the coin!';
+                shuffleSequenceActive = false;
+            }, 2050 + swaps.length * 420 + 200));
+        }
+
+        function selectCup(cupId) {
+            if (shuffleSequenceActive) return;
+            shuffleSequenceActive = true;
+            SoundEngine.cupSelect();
+
+            const msg = document.getElementById('shuffle-status-msg');
+            const coin = document.getElementById('pingu-target-coin');
+            const winSlot = cupLocations.indexOf(winningCupId);
+
+            coin.style.left = CUP_COIN_X[winSlot] + 'px';
+            coin.style.display = 'flex';
+
+            document.getElementById('cup' + cupId).classList.add('lifted');
+            document.getElementById('cup' + winningCupId).classList.add('lifted');
+
+            if (cupId === winningCupId) {
+                msg.textContent = 'Found it! +1K Pingu Points!';
+                SoundEngine.cupWin();
+            } else {
+                msg.textContent = 'Missed! The coin was under the lifted cup.';
+                SoundEngine.cupMiss();
+            }
+
+            shuffleTimeouts.push(setTimeout(() => {
+                document.getElementById('cups-game-arena').style.display = 'none';
+                const btn = document.getElementById('app-main-play-btn');
+                btn.style.display = 'inline-block';
+                btn.textContent = 'Play Again';
+                shuffleSequenceActive = false;
+            }, 2600));
+        }
+    </script>
+</body>
+</html>

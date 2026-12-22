@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluffestPinguOnTwitch Wallpaper Studio — 600 Wallpapers &amp; Wallpaper Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #0b0713;
+      --bg-surface: rgba(25, 16, 43, 0.76);
+      --bg-surface-strong: rgba(34, 21, 59, 0.94);
+      --border-glass: rgba(183, 128, 255, 0.22);
+      --border-glass-hover: rgba(0, 230, 118, 0.52);
+      --violet: #9b4dff;
+      --violet-deep: #5a189a;
+      --emerald: #00e676;
+      --emerald-dark: #00b35c;
+      --gold: #ffd166;
+      --text-main: #f6f3ff;
+      --text-muted: #b5a8d1;
+      --danger: #ff5252;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(130px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    body::before {
+      width: 540px;
+      height: 540px;
+      top: -150px;
+      left: -130px;
+      background: rgba(155, 77, 255, 0.24);
+    }
+
+    body::after {
+      width: 480px;
+      height: 480px;
+      bottom: 5%;
+      right: -130px;
+      background: rgba(0, 230, 118, 0.12);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 800;
+      background: rgba(11, 7, 19, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 14px 28px;
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-badge-svg {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--emerald);
+      background: #170d29;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff 0%, #d8b4fe 65%, var(--emerald) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border-glass);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--border-glass-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #0b0713;
+      border-color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .btn-violet {
+      background: linear-gradient(135deg, var(--violet) 0%, var(--violet-deep) 100%);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: rgba(255, 209, 102, 0.14);
+      border-color: rgba(255, 209, 102, 0.55);
+      color: var(--gold);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 28px 64px;
+      flex: 1;
+    }
+
+    /* Hero Stats Strip */
+    .hero-strip {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .glass-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-copy h1 {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .hero-copy p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-left: 4px solid var(--emerald);
+    }
+
+    .stat-card.violet-accent {
+      border-left-color: var(--violet);
+    }
+
+    .stat-card.gold-accent {
+      border-left-color: var(--gold);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    /* Controls Toolbar */
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: rgba(13, 8, 24, 0.88);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--emerald);
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+      background: rgba(13, 8, 24, 0.78);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .mode-pill {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .mode-pill.active {
+      background: var(--emerald);
+      color: #0b0713;
+      font-weight: 800;
+    }
+
+    /* Batch Progress Banner */
+    .batch-banner {
+      display: none;
+      background: rgba(25, 16, 43, 0.94);
+      border: 1px solid var(--emerald);
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .batch-banner.active {
+      display: flex;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 200px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--violet), var(--emerald));
+      transition: width 0.2s ease;
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .wallpaper-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wallpaper-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glass-hover);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.45);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #07040e;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .thumb-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mode-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-badge.static {
+      background: rgba(155, 77, 255, 0.85);
+      color: #ffffff;
+    }
+
+    .mode-badge.animated {
+      background: rgba(0, 230, 118, 0.9);
+      color: #0b0713;
+    }
+
+    .id-chip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(11, 7, 19, 0.82);
+      border: 1px solid var(--border-glass);
+      color: var(--gold);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .card-body {
+      padding: 13px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .card-meta-row strong {
+      color: var(--text-main);
+      font-size: 0.84rem;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+      justify-content: center;
+      padding: 7px 9px;
+      font-size: 0.73rem;
+      border-radius: 10px;
+    }
+
+    /* Pagination */
+    .pagination-bar {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 12, 0.84);
+      backdrop-filter: blur(12px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: #150c26;
+      border: 1px solid var(--border-glass);
+      border-radius: 26px;
+      width: 100%;
+      max-width: 1060px;
+      padding: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-panel.narrow {
+      max-width: 620px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .preview-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #06030c;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-glass);
+      margin-bottom: 16px;
+    }
+
+    .preview-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .guide-step {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      border-left: 4px solid var(--emerald);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .guide-step strong {
+      color: var(--text-main);
+    }
+
+    code {
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--emerald);
+      font-size: 0.82rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: #1c1131;
+      border: 1px solid var(--emerald);
+      color: var(--text-main);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 2000;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-glass);
+      background: #080510;
+      padding: 22px 28px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+      .hero-copy {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header, main {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .hero-strip {
+        grid-template-columns: 1fr;
+      }
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand-lockup" href="#top">
+        <div class="brand-badge-svg" id="header-logo-badge"></div>
+        <div>
+          <div class="brand-title">FluffestPinguOnTwitch Wallpaper Studio</div>
+          <div class="brand-sub">300 Static + 300 Animated &middot; twitch.tv/fluffestpinguontwitch</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-gold" onclick="openBatchModal()">
+          <i class="fas fa-layer-group"></i> Batch Exporter
+        </button>
+        <button type="button" class="btn btn-violet" onclick="exportCatalogIndex()">
+          <i class="fas fa-file-code"></i> 600 Index JSON
+        </button>
+        <button type="button" class="btn" onclick="openGuideModal()">
+          <i class="fas fa-book-open"></i> Wallpaper Engine Guide
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-strip">
+      <div class="glass-card hero-copy">
+        <h1>Sunglasses Pingu Wallpaper Studio</h1>
+        <p>
+          Deterministic 16:9 desktop wallpapers featuring the sunglasses Pingu emblem,
+          <strong>FluffestPinguOnTwitch</strong>, and <strong>twitch.tv/fluffestpinguontwitch</strong>.
+          Export 4K PNGs, WebM recordings, or standalone Wallpaper Engine web packages.
+        </p>
+      </div>
+      <div class="glass-card stat-card">
+        <span class="stat-label">Total Catalog</span>
+        <span class="stat-value">600</span>
+      </div>
+      <div class="glass-card stat-card violet-accent">
+        <span class="stat-label">Static Wallpapers</span>
+        <span class="stat-value">300</span>
+      </div>
+      <div class="glass-card stat-card gold-accent">
+        <span class="stat-label">Animated (WE)</span>
+        <span class="stat-value">300</span>
+      </div>
+    </section>
+
+    <section class="glass-card" style="margin-bottom: 20px;">
+      <div class="toolbar">
+        <div class="control-group">
+          <label>Wallpaper Mode</label>
+          <div class="mode-pills" role="tablist">
+            <button type="button" class="mode-pill active" data-mode="all" onclick="setMode('all')">All 600</button>
+            <button type="button" class="mode-pill" data-mode="static" onclick="setMode('static')">Static 300</button>
+            <button type="button" class="mode-pill" data-mode="animated" onclick="setMode('animated')">Animated 300</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="palette-filter">Palette / Theme</label>
+          <select id="palette-filter" onchange="applyFilters()">
+            <option value="all">All Palettes</option>
+            <option value="Hyper Violet">Hyper Violet</option>
+            <option value="Emerald Grid">Emerald Grid</option>
+            <option value="Gold Pinguathon">Gold Pinguathon</option>
+            <option value="Cyber Neon">Cyber Neon</option>
+            <option value="Midnight Frost">Midnight Frost</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="frame-filter">Sunglasses Style</label>
+          <select id="frame-filter" onchange="applyFilters()">
+            <option value="all">All Frames</option>
+            <option value="wayfarer">Wayfarer</option>
+            <option value="cyber-visor">Cyber Visor</option>
+            <option value="retro-round">Retro Round</option>
+            <option value="sport-shield">Sport Shield</option>
+            <option value="neon-rim">Neon Rim</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="resolution-select">Export Resolution</label>
+          <select id="resolution-select" onchange="updateResolution()">
+            <option value="1920x1080">1920&times;1080 Full HD</option>
+            <option value="2560x1440">2560&times;1440 QHD</option>
+            <option value="3840x2160">3840&times;2160 4K UHD</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="search-input">Search ID (#001&ndash;#300)</label>
+          <input id="search-input" type="text" placeholder="e.g. 042 or 128" oninput="applyFilters()" />
+        </div>
+      </div>
+    </section>
+
+    <div id="batch-banner" class="batch-banner">
+      <div>
+        <strong id="batch-status-text">Exporting batch...</strong>
+        <div id="batch-sub-text" style="font-size: 0.78rem; color: var(--text-muted);"></div>
+      </div>
+      <div class="progress-track">
+        <div id="batch-progress-fill" class="progress-fill"></div>
+      </div>
+      <button type="button" class="btn" style="border-color: var(--danger); color: var(--danger);" onclick="cancelBatchExport()">
+        <i class="fas fa-stop"></i> Cancel
+      </button>
+    </div>
+
+    <section id="gallery-grid" class="gallery-grid"></section>
+
+    <div class="pagination-bar">
+      <div id="gallery-summary" style="font-size: 0.84rem; color: var(--text-muted);"></div>
+      <div class="page-controls">
+        <button type="button" class="btn" id="prev-page-btn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i> Prev</button>
+        <span id="page-indicator" style="font-size: 0.85rem; font-weight: 700; padding: 0 8px;">Page 1</span>
+        <button type="button" class="btn" id="next-page-btn" onclick="changePage(1)">Next <i class="fas fa-chevron-right"></i></button>
+        <input id="jump-page-input" type="number" min="1" style="width: 78px;" placeholder="Page" />
+        <button type="button" class="btn btn-violet" onclick="jumpToPage()">Go</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Live Preview & Inspector Modal -->
+  <div id="preview-modal" class="modal-backdrop" onclick="backdropClose(event, 'preview-modal')">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="preview-title">Wallpaper Preview</h2>
+          <div id="preview-meta" style="font-size: 0.8rem; color: var(--text-muted);"></div>
+        </div>
+        <button type="button" class="close-btn" onclick="closeModal('preview-modal')" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="preview-stage">
+        <canvas id="preview-canvas" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="preview-group" id="anim-controls">
+          <button type="button" class="btn" id="play-pause-btn" onclick="togglePreviewPlay()">
+            <i class="fas fa-pause"></i> Pause
+          </button>
+          <button type="button" class="btn" id="fps-toggle-btn" onclick="togglePreviewFps()">
+            <i class="fas fa-gauge-high"></i> 60 FPS
+          </button>
+        </div>
+
+        <div class="preview-group">
+          <button type="button" class="btn btn-emerald" onclick="downloadCurrentPng()">
+            <i class="fas fa-image"></i> Download PNG
+          </button>
+          <button type="button" class="btn btn-violet" id="webm-export-btn" onclick="recordCurrentWebm()">
+            <i class="fas fa-video"></i> Record WebM (5s)
+          </button>
+          <button type="button" class="btn btn-gold" id="we-export-btn" onclick="exportWallpaperEngineBundle()">
+            <i class="fas fa-cube"></i> Wallpaper Engine Export
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Exporter Modal -->
+  <div id="batch-modal" class="modal-backdrop" onclick="backdropClose(event, 'batch-modal')">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2>Batch Wallpaper Exporter</h2>
+        <button type="button" class="close-btn" onclick="closeModal('batch-modal')" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 16px;">
+        Queue individual PNG downloads for a range, or export a Wallpaper Engine manifest for multiple animated IDs without freezing your browser.
+      </p>
+      <div class="toolbar" style="grid-template-columns: repeat(2, 1fr);">
+        <div class="control-group">
+          <label for="batch-mode">Mode</label>
+          <select id="batch-mode">
+            <option value="static">Static PNGs (1&ndash;300)</option>
+            <option value="animated">Animated Snapshot PNGs (1&ndash;300)</option>
+            <option value="we-manifests">Wallpaper Engine JSON Manifests</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="batch-count">Count (max 25 per queue)</label>
+          <input id="batch-count" type="number" min="1" max="25" value="10" />
+        </div>
+        <div class="control-group">
+          <label for="batch-start">Start ID</label>
+          <input id="batch-start" type="number" min="1" max="300" value="1" />
+        </div>
+        <div class="control-group">
+          <label for="batch-delay">Queue Delay (ms)</label>
+          <input id="batch-delay" type="number" min="150" max="2000" value="320" />
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+        <button type="button" class="btn" onclick="closeModal('batch-modal')">Cancel</button>
+        <button type="button" class="btn btn-emerald" onclick="startBatchExport()"><i class="fas fa-play"></i> Start Batch Queue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wallpaper Engine Guide Modal -->
+  <div id="guide-modal" class="modal-backdrop" onclick="backdropClose(event, 'guide-modal')">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2>Wallpaper Engine Quick-Start</h2>
+        <button type="button" class="close-btn" onclick="closeModal('guide-modal')" aria-label="Close">&times;</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <strong>1. Export the Package:</strong> Open any Animated wallpaper (<code>#001</code>&ndash;<code>#300</code>) and click <strong>Wallpaper Engine Export</strong> to download its <code>project.json</code> metadata and standalone <code>wallpaper.html</code> web scene.
+        </div>
+        <div class="guide-step">
+          <strong>2. Create Project Folder:</strong> Inside Steam's Wallpaper Engine directory, create a folder at <code>projects/myprojects/FluffestPingu_Anim_XXX/</code>.
+        </div>
+        <div class="guide-step">
+          <strong>3. Drop &amp; Load:</strong> Move the downloaded <code>project.json</code> and <code>wallpaper.html</code> into that folder, then open Wallpaper Engine &rarr; <strong>Installed</strong> to apply it live.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    FluffestPinguOnTwitch Wallpaper Studio &middot; 300 Static + 300 Animated &middot; twitch.tv/fluffestpinguontwitch
+  </footer>
+
+  <script>
+    const PALETTES = [
+      { name: 'Hyper Violet', bgTop: '#0b0713', bgMid: '#261147', bgBot: '#120824', primary: '#9b4dff', secondary: '#00e676', accent: '#ffd166', lens: '#7c3aed' },
+      { name: 'Emerald Grid', bgTop: '#061112', bgMid: '#0d2b28', bgBot: '#09141d', primary: '#00e676', secondary: '#9b4dff', accent: '#a7f3d0', lens: '#059669' },
+      { name: 'Gold Pinguathon', bgTop: '#120b07', bgMid: '#361f0d', bgBot: '#180d1e', primary: '#ffd166', secondary: '#9b4dff', accent: '#00e676', lens: '#d97706' },
+      { name: 'Cyber Neon', bgTop: '#080716', bgMid: '#1e1142', bgBot: '#091d24', primary: '#00e676', secondary: '#38bdf8', accent: '#e879f9', lens: '#0284c7' },
+      { name: 'Midnight Frost', bgTop: '#090b16', bgMid: '#191b3a', bgBot: '#0d1022', primary: '#c084fc', secondary: '#ffd166', accent: '#00e676', lens: '#6d28d9' }
+    ];
+
+    const FRAMES = ['wayfarer', 'cyber-visor', 'retro-round', 'sport-shield', 'neon-rim'];
+    const MOTIFS = ['grid', 'rings', 'rays', 'hex', 'waves'];
+    const PAGE_SIZE = 24;
+
+    // Deterministic PRNG (Mulberry32)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getWallpaperSpec(mode, id) {
+      const modeOffset = mode === 'static' ? 100000 : 200000;
+      const rng = mulberry32(modeOffset + id * 7919);
+      const palette = PALETTES[Math.floor(rng() * PALETTES.length)];
+      const frame = FRAMES[Math.floor(rng() * FRAMES.length)];
+      const motif = MOTIFS[Math.floor(rng() * MOTIFS.length)];
+      const scarfStyle = Math.floor(rng() * 4);
+      const crestStyle = Math.floor(rng() * 3);
+      const glowAngle = rng() * Math.PI * 2;
+      const particleCount = 16 + Math.floor(rng() * 22);
+      const tilt = (rng() - 0.5) * 0.08;
+      const speed = 0.65 + rng() * 1.15;
+
+      return {
+        mode,
+        id,
+        code: String(id).padStart(3, '0'),
+        palette,
+        frame,
+        motif,
+        scarfStyle,
+        crestStyle,
+        glowAngle,
+        particleCount,
+        tilt,
+        speed
+      };
+    }
+
+    function buildCatalog() {
+      const list = [];
+      for (let i = 1; i <= 300; i++) {
+        list.push(getWallpaperSpec('static', i));
+        list.push(getWallpaperSpec('animated', i));
+      }
+      return list;
+    }
+
+    const CATALOG = buildCatalog();
+
+    let state = {
+      mode: 'all',
+      palette: 'all',
+      frame: 'all',
+      search: '',
+      page: 1,
+      exportWidth: 1920,
+      exportHeight: 1080,
+      filtered: CATALOG.slice(),
+      previewSpec: null,
+      previewPlaying: true,
+      previewFps: 60,
+      previewRaf: null,
+      previewLastFrame: 0,
+      batchCancelled: false
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function renderHeaderLogo() {
+      const host = document.getElementById('header-logo-badge');
+      host.innerHTML = `
+        <svg width="34" height="34" viewBox="0 0 120 120" aria-hidden="true">
+          <ellipse cx="60" cy="68" rx="34" ry="40" fill="#1e1533" stroke="#9b4dff" stroke-width="5"/>
+          <ellipse cx="60" cy="76" rx="22" ry="27" fill="#f6f3ff"/>
+          <rect x="24" y="42" width="72" height="22" rx="7" fill="#0b0713" stroke="#00e676" stroke-width="3.5"/>
+          <path d="M40 60 L80 60 L74 71 L46 71 Z" fill="#ffd166"/>
+        </svg>
+      `;
+    }
+
+    function drawBackgroundMotif(ctx, w, h, spec, t) {
+      const { palette, motif, glowAngle, particleCount } = spec;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, palette.bgTop);
+      grad.addColorStop(0.52, palette.bgMid);
+      grad.addColorStop(1, palette.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const gx = w * (0.5 + Math.cos(glowAngle + t * 0.25) * 0.26);
+      const gy = h * (0.42 + Math.sin(glowAngle + t * 0.2) * 0.2);
+      const glow = ctx.createRadialGradient(gx, gy, w * 0.02, gx, gy, w * 0.52);
+      glow.addColorStop(0, palette.primary + '55');
+      glow.addColorStop(0.55, palette.secondary + '1c');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.strokeStyle = palette.primary + '2e';
+      ctx.lineWidth = Math.max(1, w * 0.0011);
+
+      if (motif === 'grid') {
+        const step = w * 0.045;
+        const shift = (t * 28) % step;
+        for (let x = -step + shift; x < w + step; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = h * 0.55; y < h; y += step * 0.72) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+      } else if (motif === 'rings') {
+        const cx = w * 0.5;
+        const cy = h * 0.43;
+        for (let i = 1; i <= 6; i++) {
+          const r = w * (0.09 * i + ((t * 0.03) % 0.09));
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (motif === 'rays') {
+        const cx = w * 0.5;
+        const cy = h * 0.43;
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2 + t * 0.14;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * w * 0.12, cy + Math.sin(ang) * w * 0.12);
+          ctx.lineTo(cx + Math.cos(ang) * w * 0.65, cy + Math.sin(ang) * w * 0.65);
+          ctx.stroke();
+        }
+      } else if (motif === 'hex') {
+        const r = w * 0.036;
+        for (let row = 0; row < 9; row++) {
+          for (let col = 0; col < 16; col++) {
+            const x = col * r * 1.75 + (row % 2 ? r * 0.87 : 0);
+            const y = row * r * 1.5;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k / 6) * Math.PI * 2;
+              const px = x + Math.cos(a) * r * 0.65;
+              const py = y + Math.sin(a) * r * 0.65;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      } else {
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += w / 36) {
+            const y = h * (0.22 + i * 0.11) + Math.sin(x * 0.006 + t * 1.4 + i) * (h * 0.025);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Floating particles
+      const pRng = mulberry32(spec.id * 997 + (spec.mode === 'animated' ? 55 : 11));
+      for (let i = 0; i < particleCount; i++) {
+        const baseX = pRng() * w;
+        const baseY = pRng() * h;
+        const r = Math.max(1.5, w * (0.0014 + pRng() * 0.0024));
+        const px = (baseX + Math.sin(t * 0.9 + i) * w * 0.015 + w) % w;
+        const py = (baseY - t * 18 * (0.4 + pRng()) + h) % h;
+        ctx.fillStyle = i % 3 === 0 ? palette.secondary + 'aa' : palette.accent + '88';
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSunglassesPingu(ctx, w, h, spec, t) {
+      const { palette, frame, scarfStyle, crestStyle, tilt } = spec;
+      const cx = w * 0.5;
+      const cy = h * 0.41 + Math.sin(t * 2.2) * (h * 0.012);
+      const scale = Math.min(w, h) / 1080;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt + Math.sin(t * 1.3) * 0.015);
+      ctx.scale(scale, scale);
+
+      // Halo / Crest behind mascot
+      ctx.save();
+      ctx.strokeStyle = palette.secondary;
+      ctx.lineWidth = 5;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      if (crestStyle === 0) {
+        ctx.arc(0, -14, 178, 0, Math.PI * 2);
+      } else if (crestStyle === 1) {
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+          const x = Math.cos(a) * 182;
+          const y = -14 + Math.sin(a) * 182;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      } else {
+        ctx.moveTo(0, -196);
+        ctx.lineTo(186, -14);
+        ctx.lineTo(0, 168);
+        ctx.lineTo(-186, -14);
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Body
+      const bodyGrad = ctx.createLinearGradient(0, -155, 0, 155);
+      bodyGrad.addColorStop(0, '#271942');
+      bodyGrad.addColorStop(1, '#120a21');
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = palette.primary;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 128, 148, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Flippers
+      const flap = Math.sin(t * 3.1) * 0.14;
+      [-1, 1].forEach((dir) => {
+        ctx.save();
+        ctx.translate(dir * 124, 12);
+        ctx.rotate(dir * (0.35 + flap));
+        ctx.fillStyle = '#1b1030';
+        ctx.strokeStyle = palette.secondary;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(dir * 26, 20, 26, 66, dir * -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Belly patch
+      ctx.fillStyle = '#f6f3ff';
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 82, 96, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Scarf / Collar accent
+      const scarfColor = scarfStyle === 0 ? palette.secondary : scarfStyle === 1 ? palette.primary : palette.accent;
+      ctx.fillStyle = scarfColor;
+      ctx.beginPath();
+      ctx.roundRect(-94, -22, 188, 34, 17);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(38, -2, 34, 84, 14);
+      ctx.fill();
+
+      // Beak
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.moveTo(-36, -24);
+      ctx.lineTo(36, -24);
+      ctx.lineTo(18, 16);
+      ctx.lineTo(-18, 16);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sunglasses (5 deterministic styles)
+      ctx.save();
+      const glassY = -72;
+      ctx.fillStyle = '#090512';
+      ctx.strokeStyle = palette.secondary;
+      ctx.lineWidth = 7;
+
+      if (frame === 'wayfarer') {
+        ctx.beginPath();
+        ctx.roundRect(-114, glassY - 26, 98, 56, 14);
+        ctx.roundRect(16, glassY - 26, 98, 56, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(-16, glassY - 12, 32, 12);
+      } else if (frame === 'cyber-visor') {
+        ctx.beginPath();
+        ctx.moveTo(-124, glassY - 24);
+        ctx.lineTo(124, glassY - 24);
+        ctx.lineTo(104, glassY + 26);
+        ctx.lineTo(-104, glassY + 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (frame === 'retro-round') {
+        ctx.beginPath();
+        ctx.arc(-62, glassY, 42, 0, Math.PI * 2);
+        ctx.arc(62, glassY, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(-22, glassY - 6, 44, 10);
+      } else if (frame === 'sport-shield') {
+        ctx.beginPath();
+        ctx.roundRect(-126, glassY - 28, 252, 54, 24);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.roundRect(-116, glassY - 24, 98, 50, 10);
+        ctx.roundRect(18, glassY - 24, 98, 50, 10);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Animated lens sheen
+      const sheenX = ((t * 140) % 260) - 130;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(-124, glassY - 28, 248, 56, 14);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(sheenX, glassY - 34);
+      ctx.lineTo(sheenX + 34, glassY - 34);
+      ctx.lineTo(sheenX + 8, glassY + 34);
+      ctx.lineTo(sheenX - 26, glassY + 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawBrandingTypography(ctx, w, h, spec) {
+      const { palette } = spec;
+      const scale = Math.min(w, h) / 1080;
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Subtle glass pill backdrop for readability
+      const pillW = Math.min(w * 0.76, 1120 * scale);
+      const pillH = 148 * scale;
+      const pillX = (w - pillW) / 2;
+      const pillY = h * 0.74;
+
+      ctx.fillStyle = 'rgba(11, 7, 19, 0.56)';
+      ctx.beginPath();
+      ctx.roundRect(pillX, pillY, pillW, pillH, 28 * scale);
+      ctx.fill();
+      ctx.strokeStyle = palette.primary + '66';
+      ctx.lineWidth = Math.max(1.5, 2.5 * scale);
+      ctx.stroke();
+
+      // Primary Name
+      ctx.font = `900 ${Math.round(58 * scale)}px Poppins, sans-serif`;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('FluffestPinguOnTwitch', w * 0.5, pillY + pillH * 0.38);
+
+      // Secondary Twitch URL
+      ctx.font = `700 ${Math.round(30 * scale)}px Poppins, sans-serif`;
+      ctx.fillStyle = '#00e676';
+      ctx.fillText('twitch.tv/fluffestpinguontwitch', w * 0.5, pillY + pillH * 0.74);
+
+      ctx.restore();
+    }
+
+    function renderWallpaperFrame(canvas, spec, timeSec) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const t = spec.mode === 'animated' ? timeSec * spec.speed : 0;
+      drawBackgroundMotif(ctx, w, h, spec, t);
+      drawSunglassesPingu(ctx, w, h, spec, t);
+      drawBrandingTypography(ctx, w, h, spec);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      applyFilters();
+    }
+
+    function updateResolution() {
+      const [w, h] = document.getElementById('resolution-select').value.split('x').map(Number);
+      state.exportWidth = w;
+      state.exportHeight = h;
+      showToast(`Export resolution set to ${w}x${h}`);
+    }
+
+    function applyFilters() {
+      const palette = document.getElementById('palette-filter').value;
+      const frame = document.getElementById('frame-filter').value;
+      const search = document.getElementById('search-input').value.trim().replace(/^#/, '').toLowerCase();
+
+      state.palette = palette;
+      state.frame = frame;
+      state.search = search;
+      state.page = 1;
+
+      state.filtered = CATALOG.filter((item) => {
+        if (state.mode !== 'all' && item.mode !== state.mode) return false;
+        if (palette !== 'all' && item.palette.name !== palette) return false;
+        if (frame !== 'all' && item.frame !== frame) return false;
+        if (search) {
+          const matchCode = item.code.includes(search);
+          const matchId = String(item.id).includes(search);
+          const matchLabel = `${item.mode}_${item.code}`.includes(search);
+          if (!matchCode && !matchId && !matchLabel) return false;
+        }
+        return true;
+      });
+
+      renderGallery();
+    }
+
+    let thumbLoopId = null;
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      const totalPages = Math.max(1, Math.ceil(state.filtered.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const start = (state.page - 1) * PAGE_SIZE;
+      const pageItems = state.filtered.slice(start, start + PAGE_SIZE);
+
+      grid.innerHTML = '';
+      const canvases = [];
+
+      pageItems.forEach((spec) => {
+        const card = document.createElement('article');
+        card.className = 'wallpaper-card';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb-wrap';
+        thumb.onclick = () => openPreview(spec);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 270;
+        thumb.appendChild(canvas);
+
+        const badge = document.createElement('span');
+        badge.className = `mode-badge ${spec.mode}`;
+        badge.textContent = spec.mode === 'animated' ? 'Animated WE' : 'Static';
+        thumb.appendChild(badge);
+
+        const chip = document.createElement('span');
+        chip.className = 'id-chip';
+        chip.textContent = `#${spec.code}`;
+        thumb.appendChild(chip);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.innerHTML = `
+          <div class="card-meta-row">
+            <strong>${spec.palette.name}</strong>
+            <span>${spec.frame}</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn" onclick="openPreviewByKey('${spec.mode}', ${spec.id})">
+              <i class="fas fa-expand"></i> Preview
+            </button>
+            <button type="button" class="btn btn-emerald" onclick="quickDownloadPng('${spec.mode}', ${spec.id})">
+              <i class="fas fa-download"></i> PNG
+            </button>
+            ${spec.mode === 'animated' ? `
+              <button type="button" class="btn btn-gold" onclick="quickExportWe(${spec.id})">
+                <i class="fas fa-cube"></i> WE
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        card.appendChild(thumb);
+        card.appendChild(body);
+        grid.appendChild(card);
+
+        renderWallpaperFrame(canvas, spec, 0);
+        canvases.push({ canvas, spec });
+      });
+
+      document.getElementById('gallery-summary').textContent =
+        `Showing ${pageItems.length} of ${state.filtered.length} matching wallpapers (${state.exportWidth}x${state.exportHeight})`;
+      document.getElementById('page-indicator').textContent = `Page ${state.page} of ${totalPages}`;
+      document.getElementById('prev-page-btn').disabled = state.page <= 1;
+      document.getElementById('next-page-btn').disabled = state.page >= totalPages;
+
+      if (thumbLoopId) cancelAnimationFrame(thumbLoopId);
+      const startMs = performance.now();
+      function animateThumbs(now) {
+        const t = (now - startMs) / 1000;
+        for (let i = 0; i < canvases.length; i++) {
+          if (canvases[i].spec.mode === 'animated') {
+            renderWallpaperFrame(canvases[i].canvas, canvases[i].spec, t);
+          }
+        }
+        thumbLoopId = requestAnimationFrame(animateThumbs);
+      }
+      thumbLoopId = requestAnimationFrame(animateThumbs);
+    }
+
+    function changePage(delta) {
+      state.page = Math.max(1, state.page + delta);
+      renderGallery();
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    }
+
+    function jumpToPage() {
+      const val = parseInt(document.getElementById('jump-page-input').value, 10);
+      const totalPages = Math.max(1, Math.ceil(state.filtered.length / PAGE_SIZE));
+      if (!val || val < 1 || val > totalPages) {
+        showToast(`Enter a page between 1 and ${totalPages}`);
+        return;
+      }
+      state.page = val;
+      renderGallery();
+    }
+
+    function openPreviewByKey(mode, id) {
+      const spec = CATALOG.find((x) => x.mode === mode && x.id === id);
+      if (spec) openPreview(spec);
+    }
+
+    function openPreview(spec) {
+      state.previewSpec = spec;
+      state.previewPlaying = true;
+
+      document.getElementById('preview-title').textContent =
+        `FluffestPinguOnTwitch — ${spec.mode === 'animated' ? 'Animated' : 'Static'} #${spec.code}`;
+      document.getElementById('preview-meta').textContent =
+        `Palette: ${spec.palette.name} · Frame: ${spec.frame} · Motif: ${spec.motif} · Export: ${state.exportWidth}x${state.exportHeight}`;
+
+      const animControls = document.getElementById('anim-controls');
+      const webmBtn = document.getElementById('webm-export-btn');
+      const weBtn = document.getElementById('we-export-btn');
+
+      if (spec.mode === 'animated') {
+        animControls.style.display = 'flex';
+        webmBtn.style.display = 'inline-flex';
+        weBtn.style.display = 'inline-flex';
+      } else {
+        animControls.style.display = 'none';
+        webmBtn.style.display = 'none';
+        weBtn.style.display = 'none';
+      }
+
+      document.getElementById('preview-modal').classList.add('open');
+      startPreviewLoop();
+    }
+
+    function startPreviewLoop() {
+      if (state.previewRaf) cancelAnimationFrame(state.previewRaf);
+      const canvas = document.getElementById('preview-canvas');
+      const t0 = performance.now();
+
+      function tick(now) {
+        const spec = state.previewSpec;
+        if (!spec) return;
+        const interval = 1000 / state.previewFps;
+        if (spec.mode === 'static') {
+          renderWallpaperFrame(canvas, spec, 0);
+          return;
+        }
+        if (state.previewPlaying && now - state.previewLastFrame >= interval) {
+          state.previewLastFrame = now;
+          renderWallpaperFrame(canvas, spec, (now - t0) / 1000);
+        }
+        state.previewRaf = requestAnimationFrame(tick);
+      }
+      state.previewRaf = requestAnimationFrame(tick);
+    }
+
+    function togglePreviewPlay() {
+      state.previewPlaying = !state.previewPlaying;
+      document.getElementById('play-pause-btn').innerHTML = state.previewPlaying
+        ? '<i class="fas fa-pause"></i> Pause'
+        : '<i class="fas fa-play"></i> Play';
+    }
+
+    function togglePreviewFps() {
+      state.previewFps = state.previewFps === 60 ? 30 : 60;
+      document.getElementById('fps-toggle-btn').innerHTML =
+        `<i class="fas fa-gauge-high"></i> ${state.previewFps} FPS`;
+    }
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function renderSpecToOffscreenPng(spec) {
+      const canvas = document.createElement('canvas');
+      canvas.width = state.exportWidth;
+      canvas.height = state.exportHeight;
+      renderWallpaperFrame(canvas, spec, 0);
+      return canvas.toDataURL('image/png');
+    }
+
+    function quickDownloadPng(mode, id) {
+      const spec = CATALOG.find((x) => x.mode === mode && x.id === id);
+      if (!spec) return;
+      const url = renderSpecToOffscreenPng(spec);
+      const a = document.createElement('a');
+      a.href = url;
+      const tag = mode === 'static' ? 'Static' : 'AnimatedFrame';
+      a.download = `FluffestPinguOnTwitch_${tag}_${spec.code}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Downloaded ${a.download}`);
+    }
+
+    function downloadCurrentPng() {
+      if (!state.previewSpec) return;
+      quickDownloadPng(state.previewSpec.mode, state.previewSpec.id);
+    }
+
+    function recordCurrentWebm() {
+      const spec = state.previewSpec;
+      if (!spec || spec.mode !== 'animated') return;
+      if (!window.MediaRecorder) {
+        showToast('MediaRecorder not supported in this browser.');
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.min(state.exportWidth, 1920);
+      canvas.height = Math.min(state.exportHeight, 1080);
+
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const btn = document.getElementById('webm-export-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Recording 5s...';
+
+      const start = performance.now();
+      let recRaf = null;
+      function drawRec(now) {
+        renderWallpaperFrame(canvas, spec, (now - start) / 1000);
+        if (recorder.state === 'recording') recRaf = requestAnimationFrame(drawRec);
+      }
+
+      recorder.onstop = () => {
+        cancelAnimationFrame(recRaf);
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        triggerDownloadBlob(blob, `FluffestPinguOnTwitch_Animated_${spec.code}.webm`);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-video"></i> Record WebM (5s)';
+        showToast(`Exported WebM #${spec.code}`);
+      };
+
+      recorder.start();
+      recRaf = requestAnimationFrame(drawRec);
+      setTimeout(() => {
+        if (recorder.state === 'recording') recorder.stop();
+      }, 5000);
+    }
+
+    function buildWallpaperEngineProjectJson(spec) {
+      return {
+        file: 'wallpaper.html',
+        title: `FluffestPinguOnTwitch Animated #${spec.code}`,
+        type: 'web',
+        visibility: 'public',
+        tags: ['Gaming', 'Twitch', 'Esports', 'Sunglasses Pingu'],
+        general: {
+          properties: {
+            schemecolor: {
+              order: 0,
+              text: 'Accent Color',
+              type: 'color',
+              value: '0.6078 0.302 1'
+            }
+          }
+        }
+      };
+    }
+
+    function buildWallpaperEngineHtml(spec) {
+      const payload = JSON.stringify(spec);
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FluffestPinguOnTwitch Animated #${spec.code}</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0713; }
+    canvas { width: 100vw; height: 100vh; display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="we-canvas" width="1920" height="1080"></canvas>
+  <script>
+    const SPEC = ${payload};
+    const canvas = document.getElementById('we-canvas');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = window.innerWidth || 1920;
+      canvas.height = window.innerHeight || 1080;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function draw(now) {
+      const w = canvas.width, h = canvas.height;
+      const t = (now / 1000) * SPEC.speed;
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, SPEC.palette.bgTop);
+      g.addColorStop(0.52, SPEC.palette.bgMid);
+      g.addColorStop(1, SPEC.palette.bgBot);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const scale = Math.min(w, h) / 1080;
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.41 + Math.sin(t * 2.2) * h * 0.012);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#1b1030';
+      ctx.strokeStyle = SPEC.palette.primary;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 128, 148, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f6f3ff';
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 82, 96, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.moveTo(-36, -24); ctx.lineTo(36, -24); ctx.lineTo(18, 16); ctx.lineTo(-18, 16);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#090512';
+      ctx.strokeStyle = SPEC.palette.secondary;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.roundRect(-124, -98, 248, 54, 16);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.font = '900 ' + Math.round(58 * scale) + 'px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('FluffestPinguOnTwitch', w * 0.5, h * 0.81);
+      ctx.font = '700 ' + Math.round(30 * scale) + 'px sans-serif';
+      ctx.fillStyle = '#00e676';
+      ctx.fillText('twitch.tv/fluffestpinguontwitch', w * 0.5, h * 0.86);
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function quickExportWe(id) {
+      const spec = CATALOG.find((x) => x.mode === 'animated' && x.id === id);
+      if (!spec) return;
+      const projectBlob = new Blob([JSON.stringify(buildWallpaperEngineProjectJson(spec), null, 2)], { type: 'application/json' });
+      const htmlBlob = new Blob([buildWallpaperEngineHtml(spec)], { type: 'text/html' });
+      triggerDownloadBlob(projectBlob, `FluffestPingu_WE_${spec.code}_project.json`);
+      setTimeout(() => {
+        triggerDownloadBlob(htmlBlob, `FluffestPingu_WE_${spec.code}_wallpaper.html`);
+      }, 240);
+      showToast(`Exported Wallpaper Engine #${spec.code} (project.json + wallpaper.html)`);
+    }
+
+    function exportWallpaperEngineBundle() {
+      if (!state.previewSpec || state.previewSpec.mode !== 'animated') return;
+      quickExportWe(state.previewSpec.id);
+    }
+
+    function exportCatalogIndex() {
+      const index = CATALOG.map((s) => ({
+        mode: s.mode,
+        id: s.id,
+        code: s.code,
+        title: `FluffestPinguOnTwitch ${s.mode === 'animated' ? 'Animated' : 'Static'} #${s.code}`,
+        branding: {
+          primary: 'FluffestPinguOnTwitch',
+          url: 'twitch.tv/fluffestpinguontwitch'
+        },
+        palette: s.palette.name,
+        frame: s.frame,
+        motif: s.motif
+      }));
+      const blob = new Blob([JSON.stringify(index, null, 2)], { type: 'application/json' });
+      triggerDownloadBlob(blob, 'FluffestPinguOnTwitch_600_Wallpapers_Index.json');
+      showToast('Exported 600-wallpaper catalog JSON');
+    }
+
+    function openBatchModal() {
+      document.getElementById('batch-modal').classList.add('open');
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'preview-modal' && state.previewRaf) {
+        cancelAnimationFrame(state.previewRaf);
+        state.previewRaf = null;
+      }
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function cancelBatchExport() {
+      state.batchCancelled = true;
+      showToast('Batch export cancelled');
+    }
+
+    async function startBatchExport() {
+      const mode = document.getElementById('batch-mode').value;
+      const startId = Math.max(1, Math.min(300, parseInt(document.getElementById('batch-start').value, 10) || 1));
+      const count = Math.max(1, Math.min(25, parseInt(document.getElementById('batch-count').value, 10) || 10));
+      const delay = Math.max(150, Math.min(2000, parseInt(document.getElementById('batch-delay').value, 10) || 320));
+
+      closeModal('batch-modal');
+      state.batchCancelled = false;
+
+      const banner = document.getElementById('batch-banner');
+      const statusText = document.getElementById('batch-status-text');
+      const subText = document.getElementById('batch-sub-text');
+      const fill = document.getElementById('batch-progress-fill');
+
+      banner.classList.add('active');
+      const endId = Math.min(300, startId + count - 1);
+      const total = endId - startId + 1;
+
+      for (let i = 0; i < total; i++) {
+        if (state.batchCancelled) break;
+        const id = startId + i;
+        const pct = Math.round(((i + 1) / total) * 100);
+        fill.style.width = `${pct}%`;
+        statusText.textContent = `Batch exporting ${mode.toUpperCase()} (${i + 1}/${total})`;
+        subText.textContent = `Processing #${String(id).padStart(3, '0')}`;
+
+        if (mode === 'static') {
+          quickDownloadPng('static', id);
+        } else if (mode === 'animated') {
+          quickDownloadPng('animated', id);
+        } else {
+          const spec = CATALOG.find((x) => x.mode === 'animated' && x.id === id);
+          const blob = new Blob([JSON.stringify(buildWallpaperEngineProjectJson(spec), null, 2)], { type: 'application/json' });
+          triggerDownloadBlob(blob, `FluffestPingu_WE_${spec.code}_project.json`);
+        }
+
+        await new Promise((r) => setTimeout(r, delay));
+      }
+
+      setTimeout(() => {
+        banner.classList.remove('active');
+        fill.style.width = '0%';
+      }, 900);
+    }
+
+    renderHeaderLogo();
+    renderGallery();
+  </script>
+</body>
+</html>
