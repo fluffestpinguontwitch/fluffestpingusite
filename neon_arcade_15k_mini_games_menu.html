@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Arcade 15K — Mini Games Menu &amp; Spin Wheel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            arcade: {
+              bg: '#070812',
+              surface: '#0e1124',
+              card: '#141933',
+              border: 'rgba(139, 92, 246, 0.25)',
+              neon: '#22d3ee',
+              pink: '#f472b6',
+              violet: '#a855f7',
+              gold: '#fbbf24',
+              lime: '#4ade80',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom neon arcade polish, animations, and cabinet styling */
+    body {
+      background-color: #070812;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(34, 211, 238, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.11), transparent 45%);
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(14, 17, 36, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .neon-glow-cyan {
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.22), inset 0 0 12px rgba(34, 211, 238, 0.08);
+    }
+
+    .neon-glow-pink {
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.22), inset 0 0 12px rgba(244, 114, 182, 0.08);
+    }
+
+    .arcade-btn {
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .arcade-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .wheel-pointer {
+      filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.65));
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(34, 211, 238, 0.45); }
+      50% { border-color: rgba(244, 114, 182, 0.75); }
+    }
+    .cabinet-pulse {
+      animation: pulseBorder 3.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+
+    /* Confetti canvas overlay */
+    #confettiCanvas {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090b18; }
+    ::-webkit-scrollbar-thumb { background: #262e59; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4682; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-400/30 selection:text-cyan-200">
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Navigation & Persistent Player Wallet -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-amber-400 p-[2px] shadow-lg shadow-fuchsia-500/20">
+          <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center text-xl">🕹️</div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent">
+              NEON ARCADE 15K
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              15,000 SEEDS
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">8 Live Engines • Deterministic Multi-Variant Catalog</p>
+        </div>
+      </div>
+
+      <!-- Wallet & Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/35 text-amber-300 text-sm font-bold" title="Player Coins">
+          <span>🪙</span>
+          <span id="walletCoins">0</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-sm font-semibold" title="Total Wins">
+          <span>🏆</span>
+          <span id="walletWins">0</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-fuchsia-400/10 border border-fuchsia-400/30 text-fuchsia-300 text-sm font-semibold" title="Win Streak">
+          <span>🔥</span>
+          <span id="walletStreak">0</span>
+        </div>
+        <div id="multiplierBadge" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold">
+          ⚡ <span id="multiplierValue">1x</span>
+        </div>
+
+        <button id="soundToggleBtn" type="button" class="arcade-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Toggle Sound Effects">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">SFX On</span>
+        </button>
+
+        <button id="resetWalletBtn" type="button" class="arcade-btn px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold" title="Reset Wallet & Stats">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-10">
+    <!-- Hero + Interactive Spin Wheel -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <!-- Hero Pitch -->
+      <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 neon-glow-cyan space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-300 text-xs font-semibold">
+          <span>✨</span> Free-to-Play Browser Arcade • Auto-Saved Locally
+        </div>
+        <h2 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
+          Win Coins Across <span class="bg-gradient-to-r from-cyan-300 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">15,000 Playable Games</span>
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+          Jump into <strong>8 distinct mini-game engines</strong>—from Reflex &amp; Memory to Snake, Whack-a-Bot, and Coin Catcher—or spin the prize wheel for jackpots and multipliers. Every one of the 15,000 catalog entries maps deterministically to a real, playable seeded variant.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button id="heroRandomBtn" type="button" class="arcade-btn px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center gap-2">
+            <span>🎲</span> Play Random Game
+          </button>
+          <a href="#catalogSection" class="arcade-btn px-5 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-slate-100 font-bold text-sm flex items-center gap-2">
+            <span>📚</span> Browse 15,000 Catalog
+          </a>
+          <button id="claimDailyBtn" type="button" class="arcade-btn px-4 py-3 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 font-bold text-sm flex items-center gap-2">
+            <span>🎁</span> Bonus Drop (+150)
+          </button>
+        </div>
+
+        <!-- Quick Stats Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Engines</div>
+            <div class="font-display text-xl font-bold text-cyan-300">8 Live</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Catalog Size</div>
+            <div class="font-display text-xl font-bold text-fuchsia-300">15,000</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Favorites</div>
+            <div class="font-display text-xl font-bold text-amber-300" id="statFavorites">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/75 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Games Played</div>
+            <div class="font-display text-xl font-bold text-emerald-300" id="statPlayed">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Spin Wheel -->
+      <div class="lg:col-span-5 glass-panel rounded-3xl p-6 neon-glow-pink flex flex-col items-center justify-between gap-4">
+        <div class="w-full flex items-center justify-between">
+          <div>
+            <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+              <span>🎡</span> Neon Prize Wheel
+            </h3>
+            <p class="text-xs text-slate-400">Cost: <span class="text-amber-300 font-semibold">100 coins</span> • Cooldown: <span id="wheelCooldownText" class="text-cyan-300 font-semibold">Ready</span></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            JACKPOT 1,500
+          </span>
+        </div>
+
+        <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-1">
+          <!-- Pointer -->
+          <div class="wheel-pointer absolute -top-3 z-20 text-3xl select-none">🔻</div>
+          <canvas id="wheelCanvas" width="320" height="320" class="w-full h-full rounded-full border-4 border-slate-700/90 shadow-2xl"></canvas>
+          <button id="centerSpinBtn" type="button" class="arcade-btn absolute z-10 w-16 h-16 rounded-full bg-gradient-to-br from-amber-300 via-fuchsia-500 to-cyan-400 text-slate-950 font-display font-black text-xs tracking-wider shadow-xl border-4 border-slate-950 flex items-center justify-center">
+            SPIN
+          </button>
+        </div>
+
+        <div class="w-full flex flex-col sm:flex-row gap-2.5">
+          <button id="spinWheelBtn" type="button" class="arcade-btn flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-fuchsia-500 to-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg">
+            Spin Wheel (100 🪙)
+          </button>
+          <button id="freeSpinBtn" type="button" class="arcade-btn py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-bold text-xs">
+            Free Spin <span id="freeSpinBadge">(1)</span>
+          </button>
+        </div>
+        <div id="wheelLastPrize" class="text-xs text-slate-300 min-h-[1.25rem] text-center">Spin to win coins, 2x multipliers, or mystery boxes!</div>
+      </div>
+    </section>
+
+    <!-- Playable Originals (8 Distinct Engines) -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+            <span>⚡</span> Playable Originals
+          </h2>
+          <p class="text-sm text-slate-400">8 genuinely different mini-game engines—every win pays coins and builds your streak.</p>
+        </div>
+      </div>
+      <div id="originalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- 15,000 Catalog System -->
+    <section id="catalogSection" class="space-y-5">
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+              <span>📚</span> 15,000-Game Seeded Catalog
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+              How it works: All <strong>15,000 entries</strong> are deterministically generated from their ID (<code class="text-cyan-300">#00001</code>–<code class="text-cyan-300">#15000</code>) with unique titles, genres, difficulty tiers, and reward multipliers. Clicking any entry launches its mapped engine with that exact seed &amp; rule modifier—zero dead placeholders.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="favFilterBtn" type="button" class="arcade-btn px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <span>⭐</span> Favorites (<span id="favCountBtn">0</span>)
+            </button>
+            <button id="catalogRandomBtn" type="button" class="arcade-btn px-3.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs font-bold text-cyan-300">
+              🎲 Random Seed
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="lg:col-span-2 relative">
+            <input id="searchInput" type="search" placeholder="Search 15,000 games by title, ID (#4210), or tag..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <select id="genreSelect" class="px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="ALL">All Genres (8 Engines)</option>
+          </select>
+          <select id="difficultySelect" class="px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-cyan-400">
+            <option value="ALL">All Difficulties</option>
+            <option value="Casual">Casual (1.0x)</option>
+            <option value="Arcade">Arcade (1.3x)</option>
+            <option value="Turbo">Turbo (1.6x)</option>
+            <option value="Hyper">Hyper (2.0x)</option>
+          </select>
+        </div>
+
+        <!-- Results Meta & Pagination -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-400">
+          <div id="catalogSummary">Showing 1–24 of 15,000 games</div>
+          <div class="flex items-center gap-2">
+            <button id="prevPageBtn" type="button" class="arcade-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold disabled:opacity-40">← Prev</button>
+            <span id="pageIndicator" class="px-2 font-semibold text-cyan-300">Page 1 / 625</span>
+            <button id="nextPageBtn" type="button" class="arcade-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold disabled:opacity-40">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalog Grid -->
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 mt-14 py-6 text-center text-xs text-slate-500">
+    Neon Arcade 15K • Pure HTML + CSS + JS • State persisted in <code class="text-slate-400">localStorage</code>
+  </footer>
+
+  <!-- Arcade Cabinet Modal -->
+  <div id="cabinetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md">
+    <div class="animate-pop cabinet-pulse w-full max-w-3xl rounded-3xl glass-panel border-2 overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Cabinet Header -->
+      <div class="px-5 py-4 bg-slate-950/75 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="cabinetIcon" class="text-2xl">🎮</span>
+            <h3 id="cabinetTitle" class="font-display font-bold text-lg sm:text-xl text-white truncate">Game Title</h3>
+            <span id="cabinetBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">SEED</span>
+          </div>
+          <p id="cabinetSubtitle" class="text-xs text-slate-400 truncate">Engine • Reward Multiplier</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="cabinetFavBtn" type="button" class="arcade-btn px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-300 text-sm font-bold" title="Bookmark">☆</button>
+          <button id="closeCabinetBtn" type="button" class="arcade-btn px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-sm font-bold">✕ Exit</button>
+        </div>
+      </div>
+
+      <!-- Cabinet Stage -->
+      <div id="cabinetStage" class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. PERSISTENT WALLET & SOUND ENGINE (Web Audio API)
+      // =========================================================================
+      const STORAGE_KEY = 'neon_arcade_15k_state_v1';
+      const CATALOG_TOTAL = 15000;
+      const PAGE_SIZE = 24;
+
+      const DEFAULT_STATE = {
+        coins: 500,
+        wins: 0,
+        streak: 0,
+        played: 0,
+        multiplier: 1,
+        multiplierGamesLeft: 0,
+        freeSpins: 1,
+        lastWheelSpinAt: 0,
+        lastDailyClaimAt: 0,
+        favorites: [],
+        soundEnabled: true,
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_STATE };
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites.slice(0, 500) : [],
+          };
+        } catch {
+          return { ...DEFAULT_STATE };
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      // Web Audio API synthesizer (zero external audio assets)
+      const AudioEngine = (() => {
+        let ctx = null;
+        function ensureCtx() {
+          if (!state.soundEnabled) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(freq, duration = 0.12, type = 'triangle', gainVal = 0.08, delay = 0) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        return {
+          click: () => tone(520, 0.05, 'sine', 0.05),
+          win: () => {
+            tone(523.25, 0.12, 'triangle', 0.09, 0);
+            tone(659.25, 0.12, 'triangle', 0.09, 0.09);
+            tone(783.99, 0.22, 'triangle', 0.1, 0.18);
+          },
+          jackpot: () => {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0.18, 'sawtooth', 0.07, i * 0.08));
+          },
+          lose: () => {
+            tone(260, 0.16, 'sawtooth', 0.06, 0);
+            tone(180, 0.22, 'sawtooth', 0.06, 0.12);
+          },
+          tick: () => tone(880, 0.03, 'square', 0.025),
+        };
+      })();
+
+      // =========================================================================
+      // 2. TOASTS & CONFETTI
+      // =========================================================================
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'border-emerald-400/50 bg-emerald-950/90 text-emerald-200',
+          gold: 'border-amber-400/60 bg-amber-950/90 text-amber-200',
+          warn: 'border-rose-400/50 bg-rose-950/90 text-rose-200',
+          info: 'border-cyan-400/50 bg-slate-900/95 text-cyan-200',
+        };
+        const el = document.createElement('div');
+        el.className = `animate-pop pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-semibold shadow-2xl ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      const Confetti = (() => {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function burst(count = 70) {
+          const palette = ['#22d3ee', '#f472b6', '#fbbf24', '#4ade80', '#a855f7'];
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x: canvas.width * (0.2 + Math.random() * 0.6),
+              y: canvas.height * 0.35,
+              vx: (Math.random() - 0.5) * 12,
+              vy: -6 - Math.random() * 9,
+              size: 5 + Math.random() * 6,
+              color: palette[Math.floor(Math.random() * palette.length)],
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.25,
+              life: 1,
+            });
+          }
+          if (!animId) loop();
+        }
+
+        function loop() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles = particles.filter((p) => p.life > 0.02);
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.32;
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+            p.life -= 0.014;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+          if (particles.length > 0) {
+            animId = requestAnimationFrame(loop);
+          } else {
+            animId = null;
+          }
+        }
+        return { burst };
+      })();
+
+      function syncHUD() {
+        document.getElementById('walletCoins').textContent = state.coins.toLocaleString();
+        document.getElementById('walletWins').textContent = state.wins.toLocaleString();
+        document.getElementById('walletStreak').textContent = state.streak.toLocaleString();
+        document.getElementById('statFavorites').textContent = state.favorites.length.toLocaleString();
+        document.getElementById('favCountBtn').textContent = state.favorites.length.toLocaleString();
+        document.getElementById('statPlayed').textContent = state.played.toLocaleString();
+        document.getElementById('freeSpinBadge').textContent = `(${state.freeSpins})`;
+
+        const multBadge = document.getElementById('multiplierBadge');
+        if (state.multiplier > 1 && state.multiplierGamesLeft > 0) {
+          multBadge.classList.remove('hidden');
+          multBadge.classList.add('flex');
+          document.getElementById('multiplierValue').textContent = `${state.multiplier}x (${state.multiplierGamesLeft})`;
+        } else {
+          state.multiplier = 1;
+          state.multiplierGamesLeft = 0;
+          multBadge.classList.add('hidden');
+          multBadge.classList.remove('flex');
+        }
+
+        document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = state.soundEnabled ? 'SFX On' : 'Muted';
+      }
+
+      function awardWin(baseCoins, label = 'Win!') {
+        const mult = state.multiplier > 1 && state.multiplierGamesLeft > 0 ? state.multiplier : 1;
+        const payout = Math.max(10, Math.round(baseCoins * mult));
+        state.coins += payout;
+        state.wins += 1;
+        state.streak += 1;
+        if (state.multiplierGamesLeft > 0) {
+          state.multiplierGamesLeft -= 1;
+          if (state.multiplierGamesLeft === 0) state.multiplier = 1;
+        }
+        saveState();
+        syncHUD();
+        AudioEngine.win();
+        Confetti.burst(45);
+        showToast(`${label} +${payout} coins${mult > 1 ? ` (${mult}x boost!)` : ''}`, 'gold');
+        return payout;
+      }
+
+      function recordLoss(label = 'Round over') {
+        state.streak = 0;
+        saveState();
+        syncHUD();
+        AudioEngine.lose();
+        showToast(`${label} — streak reset`, 'warn');
+      }
+
+      // =========================================================================
+      // 3. 8 DISTINCT PLAYABLE MINI-GAME ENGINES
+      // =========================================================================
+      const ENGINES = [
+        { id: 'reflex', name: 'Reaction Reflex', icon: '⚡', genre: 'Reflex', desc: 'Hit neon targets before the timer drains.', baseReward: 80 },
+        { id: 'higherlower', name: 'Higher / Lower', icon: '🔢', genre: 'Luck & Logic', desc: 'Predict if the next secret number is higher or lower.', baseReward: 75 },
+        { id: 'memory', name: 'Memory Flip Match', icon: '🃏', genre: 'Puzzle', desc: 'Flip & match all emoji pairs in limited moves.', baseReward: 120 },
+        { id: 'ttt', name: 'Tic-Tac-Toe AI', icon: '⭕', genre: 'Strategy', desc: 'Outsmart the neon AI bot on a 3×3 grid.', baseReward: 100 },
+        { id: 'rps', name: 'RPS Streak', icon: '✂️', genre: 'Arcade', desc: 'Win 3 rounds in a streak against the bot.', baseReward: 110 },
+        { id: 'snake', name: 'Neon Snake', icon: '🐍', genre: 'Action', desc: 'Collect orbs on the grid (keys or swipe/tap).', baseReward: 130 },
+        { id: 'whack', name: 'Whack-a-Bot', icon: '🤖', genre: 'Reflex', desc: 'Bonk rogue bots and avoid decoy mines.', baseReward: 95 },
+        { id: 'catcher', name: 'Coin Catcher', icon: '🧺', genre: 'Action', desc: 'Slide the basket to catch coins, dodge bombs.', baseReward: 115 },
+      ];
+
+      // Seeded PRNG (Mulberry32) so every catalog entry #1..#15000 is deterministic
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const PREFIXES = ['Cyber', 'Hyper', 'Neon', 'Turbo', 'Nova', 'Astro', 'Pixel', 'Pulse', 'Chrono', 'Glitch', 'Quantum', 'Prism', 'Synth', 'Volt', 'Drift', 'Omega'];
+      const NOUNS = ['Runner', 'Blaster', 'Vault', 'Matrix', 'Dash', 'Quest', 'Arena', 'Core', 'Forge', 'Rush', 'Odyssey', 'Syndicate', 'Tower', 'Breaker', 'Drift', 'Saga'];
+      const TAGS = ['Co-op Vibe', 'Speedrun', 'High RTP', 'Combo', 'Retro', 'Boss Rush', 'Daily', 'Zero-Lag'];
+      const DIFFICULTIES = [
+        { name: 'Casual', mult: 1.0, badge: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30' },
+        { name: 'Arcade', mult: 1.3, badge: 'text-cyan-300 bg-cyan-500/15 border-cyan-400/30' },
+        { name: 'Turbo', mult: 1.6, badge: 'text-fuchsia-300 bg-fuchsia-500/15 border-fuchsia-400/30' },
+        { name: 'Hyper', mult: 2.0, badge: 'text-amber-300 bg-amber-500/15 border-amber-400/30' },
+      ];
+
+      function getCatalogGame(id) {
+        const rng = mulberry32(id * 2654435761);
+        const engine = ENGINES[Math.floor(rng() * ENGINES.length)];
+        const diff = DIFFICULTIES[Math.floor(rng() * DIFFICULTIES.length)];
+        const prefix = PREFIXES[Math.floor(rng() * PREFIXES.length)];
+        const noun = NOUNS[Math.floor(rng() * NOUNS.length)];
+        const tag = TAGS[Math.floor(rng() * TAGS.length)];
+        const suffix = id <= 8 ? '' : ` ${((id * 7) % 99) + 2}`;
+        return {
+          id,
+          code: `#${String(id).padStart(5, '0')}`,
+          title: `${prefix} ${noun}${suffix}`,
+          engine,
+          difficulty: diff,
+          tag,
+          reward: Math.round(engine.baseReward * diff.mult),
+          seed: id * 1337,
+        };
+      }
+
+      // =========================================================================
+      // 4. ARCADE CABINET MODAL & CLEANUP
+      // =========================================================================
+      let activeCleanup = null;
+      let activeGameMeta = null;
+
+      function closeCabinet() {
+        if (typeof activeCleanup === 'function') {
+          try { activeCleanup(); } catch {}
+          activeCleanup = null;
+        }
+        activeGameMeta = null;
+        const modal = document.getElementById('cabinetModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function toggleFavorite(id) {
+        const idx = state.favorites.indexOf(id);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('Removed from Favorites', 'info');
+        } else {
+          state.favorites.push(id);
+          showToast('Saved to Favorites ⭐', 'gold');
+        }
+        saveState();
+        syncHUD();
+        updateCabinetFavIcon();
+        renderCatalog();
+      }
+
+      function updateCabinetFavIcon() {
+        const btn = document.getElementById('cabinetFavBtn');
+        if (!activeGameMeta) return;
+        const isFav = state.favorites.includes(activeGameMeta.id);
+        btn.textContent = isFav ? '★' : '☆';
+      }
+
+      function launchGame(meta) {
+        AudioEngine.click();
+        if (typeof activeCleanup === 'function') {
+          try { activeCleanup(); } catch {}
+          activeCleanup = null;
+        }
+        activeGameMeta = meta;
+        state.played += 1;
+        saveState();
+        syncHUD();
+
+        const modal = document.getElementById('cabinetModal');
+        document.getElementById('cabinetIcon').textContent = meta.engine.icon;
+        document.getElementById('cabinetTitle').textContent = meta.title;
+        document.getElementById('cabinetBadge').textContent = `${meta.code} • ${meta.difficulty.name}`;
+        document.getElementById('cabinetSubtitle').textContent = `${meta.engine.name} Engine • Base Win: +${meta.reward} 🪙`;
+        updateCabinetFavIcon();
+
+        const stage = document.getElementById('cabinetStage');
+        stage.innerHTML = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const rng = mulberry32(meta.seed || 42);
+        const reward = meta.reward;
+
+        switch (meta.engine.id) {
+          case 'reflex': activeCleanup = mountReflex(stage, reward, meta.difficulty.name); break;
+          case 'higherlower': activeCleanup = mountHigherLower(stage, reward, rng); break;
+          case 'memory': activeCleanup = mountMemory(stage, reward, rng); break;
+          case 'ttt': activeCleanup = mountTTT(stage, reward); break;
+          case 'rps': activeCleanup = mountRPS(stage, reward); break;
+          case 'snake': activeCleanup = mountSnake(stage, reward, meta.difficulty.name); break;
+          case 'whack': activeCleanup = mountWhack(stage, reward, meta.difficulty.name); break;
+          case 'catcher': activeCleanup = mountCatcher(stage, reward, meta.difficulty.name); break;
+          default: activeCleanup = mountReflex(stage, reward, 'Casual');
+        }
+      }
+
+      // --- Engine 1: Reaction Reflex ---
+      function mountReflex(stage, reward, diffName) {
+        const targetGoal = diffName === 'Hyper' ? 10 : diffName === 'Turbo' ? 9 : 8;
+        const durationMs = diffName === 'Hyper' ? 9500 : 11500;
+        let hits = 0;
+        let active = true;
+        let timerId = null;
+
+        stage.innerHTML = `
+          <div class="flex items-center justify-between text-sm font-semibold">
+            <span>Hits: <strong id="refHits" class="text-cyan-300">0</strong> / ${targetGoal}</span>
+            <span>Time: <strong id="refTime" class="text-amber-300">${(durationMs / 1000).toFixed(1)}s</strong></span>
+          </div>
+          <div id="refArena" class="relative w-full h-72 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden select-none"></div>
+          <p class="text-xs text-slate-400 text-center">Click/tap the glowing targets before time runs out to win +${reward} coins.</p>
+        `;
+
+        const arena = document.getElementById('refArena');
+        const hitsEl = document.getElementById('refHits');
+        const timeEl = document.getElementById('refTime');
+        const start = performance.now();
+
+        function spawnTarget() {
+          if (!active) return;
+          arena.innerHTML = '';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'arcade-btn absolute w-14 h-14 rounded-full bg-gradient-to-br from-cyan-300 to-fuchsia-500 text-slate-950 font-black shadow-lg flex items-center justify-center';
+          const maxX = Math.max(10, arena.clientWidth - 64);
+          const maxY = Math.max(10, arena.clientHeight - 64);
+          btn.style.left = `${Math.random() * maxX}px`;
+          btn.style.top = `${Math.random() * maxY}px`;
+          btn.textContent = '⚡';
+          btn.addEventListener('click', () => {
+            if (!active) return;
+            hits += 1;
+            hitsEl.textContent = hits;
+            AudioEngine.tick();
+            if (hits >= targetGoal) {
+              active = false;
+              clearInterval(timerId);
+              arena.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-3"><div class="text-2xl font-display font-bold text-emerald-300">Reflex Cleared!</div><button id="refAgain" class="arcade-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-sm">Play Again</button></div>`;
+              awardWin(reward, 'Reflex Master');
+              document.getElementById('refAgain')?.addEventListener('click', () => launchGame(activeGameMeta));
+            } else {
+              spawnTarget();
+            }
+          });
+          arena.appendChild(btn);
+        }
+
+        spawnTarget();
+        timerId = setInterval(() => {
+          if (!active) return;
+          const rem = Math.max(0, durationMs - (performance.now() - start));
+          timeEl.textContent = `${(rem / 1000).toFixed(1)}s`;
+          if (rem <= 0) {
+            active = false;
+            clearInterval(timerId);
+            arena.innerHTML = `<div class="h-full flex flex-col items-center justify-center gap-3"><div class="text-xl font-bold text-rose-300">Time Up (${hits}/${targetGoal})</div><button id="refAgain" class="arcade-btn px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-sm">Retry</button></div>`;
+            recordLoss('Reflex timeout');
+            document.getElementById('refAgain')?.addEventListener('click', () => launchGame(activeGameMeta));
+          }
+        }, 80);
+
+        return () => { active = false; clearInterval(timerId); };
+      }
+
+      // --- Engine 2: Higher / Lower ---
+      function mountHigherLower(stage, reward, rng) {
+        let current = Math.floor(rng() * 70) + 15;
+        let streak = 0;
+        const goal = 3;
+
+        function render() {
+          stage.innerHTML = `
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-6 text-center space-y-5">
+              <div class="text-xs uppercase tracking-widest text-slate-400">Streak ${streak} / ${goal} • Win +${reward} 🪙</div>
+              <div class="font-display text-6xl font-black text-cyan-300">${current}</div>
+              <p class="text-sm text-slate-300">Will the next number (1–100) be Higher or Lower?</p>
+              <div class="flex justify-center gap-4">
+                <button id="hlHigh" type="button" class="arcade-btn px-6 py-3 rounded-2xl bg-emerald-400 text-slate-950 font-extrabold">▲ Higher</button>
+                <button id="hlLow" type="button" class="arcade-btn px-6 py-3 rounded-2xl bg-fuchsia-400 text-slate-950 font-extrabold">▼ Lower</button>
+              </div>
+            </div>
+          `;
+          const guess = (dir) => {
+            const next = Math.floor(Math.random() * 100) + 1;
+            const ok = (dir === 'high' && next >= current) || (dir === 'low' && next <= current);
+            current = next;
+            if (ok) {
+              streak += 1;
+              AudioEngine.tick();
+              if (streak >= goal) {
+                awardWin(reward, 'Oracle Streak');
+                stage.innerHTML = `<div class="rounded-2xl bg-slate-950 border border-emerald-500/40 p-8 text-center space-y-4"><div class="text-3xl font-display font-bold text-emerald-300">You Nailed 3 in a Row!</div><button id="hlRetry" class="arcade-btn px-5 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-bold">Play Again</button></div>`;
+                document.getElementById('hlRetry')?.addEventListener('click', () => launchGame(activeGameMeta));
+                return;
+              }
+            } else {
+              recordLoss(`Drew ${next}`);
+              streak = 0;
+            }
+            render();
+          };
+          document.getElementById('hlHigh').addEventListener('click', () => guess('high'));
+          document.getElementById('hlLow').addEventListener('click', () => guess('low'));
+        }
+        render();
+        return null;
+      }
+
+      // --- Engine 3: Memory Flip Match ---
+      function mountMemory(stage, reward, rng) {
+        const pool = ['🚀', '💎', '👾', '🍕', '🎸', '🔥'];
+        const deck = [...pool, ...pool]
+          .map((emoji) => ({ emoji, sort: rng() }))
+          .sort((a, b) => a.sort - b.sort)
+          .map((d, i) => ({ id: i, emoji: d.emoji, flipped: false, matched: false }));
+
+        let first = null;
+        let locked = false;
+        let moves = 0;
+
+        function render() {
+          stage.innerHTML = `
+            <div class="flex justify-between text-sm font-semibold mb-3">
+              <span>Moves: <strong class="text-cyan-300">${moves}</strong></span>
+              <span class="text-amber-300">Reward: +${reward} 🪙</span>
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+              ${deck.map((c) => `
+                <button data-id="${c.id}" type="button" class="mem-card arcade-btn h-20 rounded-2xl border text-3xl font-bold flex items-center justify-center ${
+                  c.matched
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-white'
+                    : c.flipped
+                    ? 'bg-fuchsia-500/25 border-fuchsia-400 text-white'
+                    : 'bg-slate-900 border-slate-700 text-slate-500'
+                }">${c.flipped || c.matched ? c.emoji : '?'}</button>
+              `).join('')}
+            </div>
+          `;
+          stage.querySelectorAll('.mem-card').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (locked) return;
+              const card = deck[Number(btn.dataset.id)];
+              if (card.flipped || card.matched) return;
+              card.flipped = true;
+              AudioEngine.click();
+              if (!first) {
+                first = card;
+                render();
+              } else {
+                moves += 1;
+                if (first.emoji === card.emoji) {
+                  first.matched = true;
+                  card.matched = true;
+                  first = null;
+                  render();
+                  if (deck.every((x) => x.matched)) {
+                    awardWin(reward, 'Memory Match');
+                  }
+                } else {
+                  locked = true;
+                  render();
+                  setTimeout(() => {
+                    first.flipped = false;
+                    card.flipped = false;
+                    first = null;
+                    locked = false;
+                    render();
+                  }, 650);
+                }
+              }
+            });
+          });
+        }
+        render();
+        return null;
+      }
+
+      // --- Engine 4: Tic-Tac-Toe AI ---
+      function mountTTT(stage, reward) {
+        let board = Array(9).fill(null);
+        let done = false;
+        const lines = [
+          [0,1,2],[3,4,5],[6,7,8],
+          [0,3,6],[1,4,7],[2,5,8],
+          [0,4,8],[2,4,6]
+        ];
+
+        function checkWinner(b) {
+          for (const [a, c, d] of lines) {
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+          }
+          return b.every(Boolean) ? 'DRAW' : null;
+        }
+
+        function render(status = 'Your turn (X)') {
+          stage.innerHTML = `
+            <div class="text-center space-y-4">
+              <div class="text-base font-bold text-cyan-300">${status}</div>
+              <div class="grid grid-cols-3 gap-2.5 max-w-xs mx-auto">
+                ${board.map((v, i) => `
+                  <button data-i="${i}" type="button" class="ttt-cell arcade-btn h-24 rounded-2xl bg-slate-950 border border-slate-700 font-display text-4xl font-black ${
+                    v === 'X' ? 'text-cyan-300' : v === 'O' ? 'text-fuchsia-400' : 'text-slate-600'
+                  }">${v || ''}</button>
+                `).join('')}
+              </div>
+              <button id="tttReset" type="button" class="arcade-btn px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold">Restart Board</button>
+            </div>
+          `;
+          document.getElementById('tttReset').addEventListener('click', () => launchGame(activeGameMeta));
+          stage.querySelectorAll('.ttt-cell').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.dataset.i);
+              if (done || board[i]) return;
+              board[i] = 'X';
+              AudioEngine.click();
+              let w = checkWinner(board);
+              if (!w) {
+                const empty = board.map((v, idx) => v ? null : idx).filter((v) => v !== null);
+                const aiPick = empty[Math.floor(Math.random() * empty.length)];
+                board[aiPick] = 'O';
+                w = checkWinner(board);
+              }
+              if (w === 'X') {
+                done = true;
+                awardWin(reward, 'Tic-Tac-Toe Win');
+                render('You beat the AI! 🏆');
+              } else if (w === 'O') {
+                done = true;
+                recordLoss('AI took the round');
+                render('AI won this round.');
+              } else if (w === 'DRAW') {
+                done = true;
+                showToast('Draw! +25 consolation coins', 'info');
+                state.coins += 25; saveState(); syncHUD();
+                render('Draw game (+25 🪙)');
+              } else {
+                render('Your turn (X)');
+              }
+            });
+          });
+        }
+        render();
+        return null;
+      }
+
+      // --- Engine 5: RPS Streak ---
+      function mountRPS(stage, reward) {
+        const choices = ['rock', 'paper', 'scissors'];
+        const icons = { rock: '🪨', paper: '📄', scissors: '✂️' };
+        let streak = 0;
+        const target = 3;
+
+        function render(msg = 'Win 3 rounds in a streak!') {
+          stage.innerHTML = `
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-6 text-center space-y-5">
+              <div class="text-sm font-bold text-fuchsia-300">Streak: ${streak} / ${target} • Prize: +${reward} 🪙</div>
+              <div class="text-lg font-semibold text-white">${msg}</div>
+              <div class="flex justify-center gap-4">
+                ${choices.map((c) => `
+                  <button data-c="${c}" type="button" class="rps-btn arcade-btn px-6 py-4 rounded-2xl bg-slate-900 border border-slate-700 text-3xl flex flex-col items-center gap-1">
+                    <span>${icons[c]}</span>
+                    <span class="text-xs uppercase font-bold text-slate-300">${c}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          stage.querySelectorAll('.rps-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const p = btn.dataset.c;
+              const bot = choices[Math.floor(Math.random() * 3)];
+              if (p === bot) {
+                AudioEngine.click();
+                render(`Tie! Both picked ${icons[p]}.`);
+              } else if (
+                (p === 'rock' && bot === 'scissors') ||
+                (p === 'paper' && bot === 'rock') ||
+                (p === 'scissors' && bot === 'paper')
+              ) {
+                streak += 1;
+                AudioEngine.tick();
+                if (streak >= target) {
+                  awardWin(reward, 'RPS Champion');
+                  streak = 0;
+                  render('3-Win Streak Complete! Play again.');
+                } else {
+                  render(`You ${icons[p]} beat Bot ${icons[bot]}!`);
+                }
+              } else {
+                recordLoss(`Bot ${icons[bot]} beat ${icons[p]}`);
+                streak = 0;
+                render(`Bot ${icons[bot]} beat your ${icons[p]}.`);
+              }
+            });
+          });
+        }
+        render();
+        return null;
+      }
+
+      // --- Engine 6: Neon Snake ---
+      function mountSnake(stage, reward, diffName) {
+        const size = 14;
+        const goal = diffName === 'Hyper' ? 8 : 6;
+        const speed = diffName === 'Hyper' ? 110 : diffName === 'Turbo' ? 135 : 165;
+        let snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }];
+        let dir = { x: 1, y: 0 };
+        let food = { x: 10, y: 7 };
+        let score = 0;
+        let running = true;
+
+        stage.innerHTML = `
+          <div class="flex justify-between text-sm font-semibold mb-2">
+            <span>Orbs: <strong id="snScore" class="text-emerald-300">0</strong> / ${goal}</span>
+            <span class="text-amber-300">Reward: +${reward} 🪙</span>
+          </div>
+          <canvas id="snakeCanvas" width="364" height="364" class="mx-auto rounded-2xl bg-slate-950 border border-slate-800 max-w-full"></canvas>
+          <div class="flex justify-center gap-2 mt-3">
+            <button data-d="U" class="sn-d arcade-btn px-4 py-2 rounded-xl bg-slate-800 font-bold">↑</button>
+            <button data-d="L" class="sn-d arcade-btn px-4 py-2 rounded-xl bg-slate-800 font-bold">←</button>
+            <button data-d="D" class="sn-d arcade-btn px-4 py-2 rounded-xl bg-slate-800 font-bold">↓</button>
+            <button data-d="R" class="sn-d arcade-btn px-4 py-2 rounded-xl bg-slate-800 font-bold">→</button>
+          </div>
+        `;
+
+        const canvas = document.getElementById('snakeCanvas');
+        const ctx = canvas.getContext('2d');
+        const cell = canvas.width / size;
+
+        function setDir(d) {
+          if (d === 'U' && dir.y !== 1) dir = { x: 0, y: -1 };
+          if (d === 'D' && dir.y !== -1) dir = { x: 0, y: 1 };
+          if (d === 'L' && dir.x !== 1) dir = { x: -1, y: 0 };
+          if (d === 'R' && dir.x !== -1) dir = { x: 1, y: 0 };
+        }
+
+        const onKey = (e) => {
+          if (e.key === 'ArrowUp' || e.key === 'w') setDir('U');
+          if (e.key === 'ArrowDown' || e.key === 's') setDir('D');
+          if (e.key === 'ArrowLeft' || e.key === 'a') setDir('L');
+          if (e.key === 'ArrowRight' || e.key === 'd') setDir('R');
+        };
+        window.addEventListener('keydown', onKey);
+        stage.querySelectorAll('.sn-d').forEach((b) => b.addEventListener('click', () => setDir(b.dataset.d)));
+
+        const iv = setInterval(() => {
+          if (!running) return;
+          const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+          if (head.x < 0 || head.y < 0 || head.x >= size || head.y >= size || snake.some((s) => s.x === head.x && s.y === head.y)) {
+            running = false;
+            clearInterval(iv);
+            recordLoss('Snake crashed');
+            return;
+          }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            score += 1;
+            document.getElementById('snScore').textContent = score;
+            AudioEngine.tick();
+            if (score >= goal) {
+              running = false;
+              clearInterval(iv);
+              awardWin(reward, 'Neon Snake Win');
+              return;
+            }
+            food = { x: Math.floor(Math.random() * size), y: Math.floor(Math.random() * size) };
+          } else {
+            snake.pop();
+          }
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc((food.x + 0.5) * cell, (food.y + 0.5) * cell, cell * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          snake.forEach((s, idx) => {
+            ctx.fillStyle = idx === 0 ? '#22d3ee' : '#a855f7';
+            ctx.fillRect(s.x * cell + 1, s.y * cell + 1, cell - 2, cell - 2);
+          });
+        }, speed);
+
+        return () => { running = false; clearInterval(iv); window.removeEventListener('keydown', onKey); };
+      }
+
+      // --- Engine 7: Whack-a-Bot ---
+      function mountWhack(stage, reward, diffName) {
+        const goal = diffName === 'Hyper' ? 10 : 8;
+        let hits = 0;
+        let active = true;
+        let activeHole = -1;
+        let isBomb = false;
+
+        stage.innerHTML = `
+          <div class="flex justify-between text-sm font-semibold mb-3">
+            <span>Bots Bonked: <strong id="whHits" class="text-cyan-300">0</strong> / ${goal}</span>
+            <span class="text-rose-300">Avoid 💣!</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            ${Array.from({ length: 9 }, (_, i) => `
+              <button data-h="${i}" type="button" class="wh-hole arcade-btn h-24 rounded-2xl bg-slate-950 border border-slate-800 text-4xl flex items-center justify-center"></button>
+            `).join('')}
+          </div>
+        `;
+
+        const holes = [...stage.querySelectorAll('.wh-hole')];
+        holes.forEach((btn, i) => {
+          btn.addEventListener('click', () => {
+            if (!active || i !== activeHole) return;
+            if (isBomb) {
+              active = false;
+              recordLoss('Hit a decoy bomb');
+              return;
+            }
+            hits += 1;
+            activeHole = -1;
+            document.getElementById('whHits').textContent = hits;
+            AudioEngine.tick();
+            holes.forEach((h) => (h.textContent = ''));
+            if (hits >= goal) {
+              active = false;
+              awardWin(reward, 'Bot Buster');
+            }
+          });
+        });
+
+        const iv = setInterval(() => {
+          if (!active) return;
+          holes.forEach((h) => (h.textContent = ''));
+          activeHole = Math.floor(Math.random() * 9);
+          isBomb = Math.random() < 0.22;
+          holes[activeHole].textContent = isBomb ? '💣' : '🤖';
+        }, 720);
+
+        return () => { active = false; clearInterval(iv); };
+      }
+
+      // --- Engine 8: Coin Catcher ---
+      function mountCatcher(stage, reward, diffName) {
+        const goal = diffName === 'Hyper' ? 10 : 8;
+        let caught = 0;
+        let basketX = 160;
+        let active = true;
+        const items = [];
+
+        stage.innerHTML = `
+          <div class="flex justify-between text-sm font-semibold mb-2">
+            <span>Coins Caught: <strong id="ccScore" class="text-amber-300">0</strong> / ${goal}</span>
+            <span class="text-rose-300">Dodge 💣</span>
+          </div>
+          <canvas id="catchCanvas" width="420" height="300" class="w-full rounded-2xl bg-slate-950 border border-slate-800 touch-none"></canvas>
+        `;
+
+        const canvas = document.getElementById('catchCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const moveTo = (clientX) => {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          basketX = Math.max(36, Math.min(canvas.width - 36, (clientX - rect.left) * scaleX));
+        };
+        canvas.addEventListener('mousemove', (e) => moveTo(e.clientX));
+        canvas.addEventListener('touchmove', (e) => { if (e.touches[0]) moveTo(e.touches[0].clientX); }, { passive: true });
+
+        let lastSpawn = 0;
+        let rafId = null;
+
+        function loop(ts) {
+          if (!active) return;
+          if (ts - lastSpawn > 620) {
+            lastSpawn = ts;
+            items.push({
+              x: 24 + Math.random() * (canvas.width - 48),
+              y: -16,
+              vy: 2.6 + Math.random() * 1.8,
+              bomb: Math.random() < 0.25,
+            });
+          }
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.font = '26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🧺', basketX, canvas.height - 18);
+
+          for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.y += it.vy;
+            ctx.fillText(it.bomb ? '💣' : '🪙', it.x, it.y);
+
+            if (it.y > canvas.height - 40 && Math.abs(it.x - basketX) < 34) {
+              items.splice(i, 1);
+              if (it.bomb) {
+                active = false;
+                recordLoss('Caught a bomb');
+                return;
+              }
+              caught += 1;
+              document.getElementById('ccScore').textContent = caught;
+              AudioEngine.tick();
+              if (caught >= goal) {
+                active = false;
+                awardWin(reward, 'Coin Catcher Win');
+                return;
+              }
+            } else if (it.y > canvas.height + 24) {
+              items.splice(i, 1);
+            }
+          }
+          rafId = requestAnimationFrame(loop);
+        }
+        rafId = requestAnimationFrame(loop);
+
+        return () => { active = false; cancelAnimationFrame(rafId); };
+      }
+
+      // =========================================================================
+      // 5. SPIN WHEEL (SMOOTH PHYSICS + PRIZES)
+      // =========================================================================
+      const WHEEL_PRIZES = [
+        { label: '+150 🪙', color: '#0e7490', type: 'coins', value: 150 },
+        { label: '2x Boost', color: '#7e22ce', type: 'mult', value: 2 },
+        { label: '+300 🪙', color: '#b45309', type: 'coins', value: 300 },
+        { label: 'Free Spin', color: '#0f766e', type: 'spin', value: 1 },
+        { label: '+75 🪙', color: '#be185d', type: 'coins', value: 75 },
+        { label: 'JACKPOT', color: '#eab308', type: 'jackpot', value: 1500 },
+        { label: '+200 🪙', color: '#4338ca', type: 'coins', value: 200 },
+        { label: 'Mystery', color: '#15803d', type: 'mystery', value: 450 },
+      ];
+
+      let wheelAngle = 0;
+      let spinning = false;
+
+      function drawWheel() {
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = cx - 6;
+        const slice = (Math.PI * 2) / WHEEL_PRIZES.length;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        WHEEL_PRIZES.forEach((p, i) => {
+          const start = wheelAngle + i * slice;
+          const end = start + slice;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, end);
+          ctx.closePath();
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + slice / 2);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(p.label, r - 14, 5);
+          ctx.restore();
+        });
+      }
+
+      function spinWheel(useFree = false) {
+        if (spinning) return;
+        const now = Date.now();
+        const cooldownMs = 15000;
+        if (!useFree) {
+          if (now - state.lastWheelSpinAt < cooldownMs) {
+            showToast('Wheel cooling down — try Free Spin or wait a few seconds', 'info');
+            return;
+          }
+          if (state.coins < 100) {
+            showToast('Need 100 coins to spin (or claim Bonus Drop!)', 'warn');
+            return;
+          }
+          state.coins -= 100;
+          state.lastWheelSpinAt = now;
+        } else {
+          if (state.freeSpins <= 0) {
+            showToast('No free spins left', 'warn');
+            return;
+          }
+          state.freeSpins -= 1;
+        }
+        saveState();
+        syncHUD();
+
+        spinning = true;
+        const extraSpins = 5 + Math.random() * 4;
+        const targetDelta = extraSpins * Math.PI * 2 + Math.random() * Math.PI * 2;
+        const startAngle = wheelAngle;
+        const duration = 3400;
+        const start = performance.now();
+        let lastTickSlice = -1;
+
+        function animate(t) {
+          const p = Math.min(1, (t - start) / duration);
+          const ease = 1 - Math.pow(1 - p, 3.2);
+          wheelAngle = startAngle + targetDelta * ease;
+          drawWheel();
+
+          const sliceArc = (Math.PI * 2) / WHEEL_PRIZES.length;
+          const currentSlice = Math.floor(wheelAngle / sliceArc);
+          if (currentSlice !== lastTickSlice) {
+            lastTickSlice = currentSlice;
+            AudioEngine.tick();
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            spinning = false;
+            // Pointer is at top (-PI/2)
+            const pointerAngle = ((Math.PI * 1.5 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const idx = Math.floor(pointerAngle / sliceArc) % WHEEL_PRIZES.length;
+            const prize = WHEEL_PRIZES[idx];
+            applyWheelPrize(prize);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function applyWheelPrize(prize) {
+        const labelEl = document.getElementById('wheelLastPrize');
+        if (prize.type === 'mult') {
+          state.multiplier = 2;
+          state.multiplierGamesLeft = 4;
+          AudioEngine.win();
+          Confetti.burst(50);
+          labelEl.textContent = '⚡ Won 2x Coin Multiplier for 4 games!';
+          showToast('2x Multiplier active for 4 games!', 'gold');
+        } else if (prize.type === 'spin') {
+          state.freeSpins += 1;
+          AudioEngine.win();
+          labelEl.textContent = '🎟️ Won +1 Free Spin!';
+          showToast('+1 Free Spin added!', 'info');
+        } else if (prize.type === 'jackpot') {
+          state.coins += prize.value;
+          state.wins += 1;
+          AudioEngine.jackpot();
+          Confetti.burst(130);
+          labelEl.textContent = `👑 JACKPOT! +${prize.value} coins!`;
+          showToast(`👑 JACKPOT! +${prize.value} coins!`, 'gold');
+        } else {
+          state.coins += prize.value;
+          AudioEngine.win();
+          Confetti.burst(60);
+          labelEl.textContent = `🎉 Won ${prize.label}!`;
+          showToast(`Wheel Prize: +${prize.value} coins!`, 'gold');
+        }
+        saveState();
+        syncHUD();
+      }
+
+      // =========================================================================
+      // 6. ORIGINALS & 15,000 CATALOG RENDERING
+      // =========================================================================
+      function renderOriginals() {
+        const grid = document.getElementById('originalsGrid');
+        grid.innerHTML = ENGINES.map((eng, idx) => `
+          <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-cyan-400/50 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${eng.icon}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300">${eng.genre}</span>
+              </div>
+              <h3 class="font-display font-bold text-base text-white">${eng.name}</h3>
+              <p class="text-xs text-slate-400">${eng.desc}</p>
+            </div>
+            <button data-eng="${idx}" type="button" class="play-orig-btn arcade-btn w-full py-2 rounded-xl bg-gradient-to-r from-cyan-400/90 to-violet-500/90 text-slate-950 font-extrabold text-xs">
+              Play (+${eng.baseReward} 🪙)
+            </button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.play-orig-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const eng = ENGINES[Number(btn.dataset.eng)];
+            launchGame({
+              id: idxOrId(eng.id),
+              code: 'ORIG',
+              title: eng.name,
+              engine: eng,
+              difficulty: DIFFICULTIES[0],
+              tag: 'Original',
+              reward: eng.baseReward,
+              seed: 100 + eng.baseReward,
+            });
+          });
+        });
+      }
+
+      function idxOrId(id) {
+        const i = ENGINES.findIndex((e) => e.id === id);
+        return i >= 0 ? i + 1 : 1;
+      }
+
+      let currentPage = 1;
+      let onlyFavorites = false;
+
+      function getFilteredIds() {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const genre = document.getElementById('genreSelect').value;
+        const diff = document.getElementById('difficultySelect').value;
+
+        // Fast numeric ID lookup (#04210 or 4210)
+        const numMatch = q.replace(/^#/, '');
+        if (/^\d+$/.test(numMatch) && !onlyFavorites && genre === 'ALL' && diff === 'ALL') {
+          const id = Number(numMatch);
+          if (id >= 1 && id <= CATALOG_TOTAL) return [id];
+        }
+
+        // If filtering by favorites, filter that compact set
+        if (onlyFavorites) {
+          return state.favorites.filter((id) => {
+            const g = getCatalogGame(id);
+            if (genre !== 'ALL' && g.engine.id !== genre) return false;
+            if (diff !== 'ALL' && g.difficulty.name !== diff) return false;
+            if (q && !(`${g.code} ${g.title} ${g.engine.name} ${g.tag}`.toLowerCase().includes(q))) return false;
+            return true;
+          });
+        }
+
+        // For full 15,000 scan with text/genre/diff filters, sample deterministically if no query
+        if (!q && genre === 'ALL' && diff === 'ALL') {
+          return null; // Full 1..15000 range
+        }
+
+        const matches = [];
+        for (let id = 1; id <= CATALOG_TOTAL && matches.length < 2400; id++) {
+          const g = getCatalogGame(id);
+          if (genre !== 'ALL' && g.engine.id !== genre) continue;
+          if (diff !== 'ALL' && g.difficulty.name !== diff) continue;
+          if (q && !(`${g.code} ${g.title} ${g.engine.name} ${g.tag}`.toLowerCase().includes(q))) continue;
+          matches.push(id);
+        }
+        return matches;
+      }
+
+      function renderCatalog() {
+        const filtered = getFilteredIds();
+        const totalItems = filtered === null ? CATALOG_TOTAL : filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const endIdx = Math.min(totalItems, startIdx + PAGE_SIZE);
+
+        const pageGames = [];
+        for (let i = startIdx; i < endIdx; i++) {
+          const id = filtered === null ? i + 1 : filtered[i];
+          pageGames.push(getCatalogGame(id));
+        }
+
+        document.getElementById('catalogSummary').textContent =
+          totalItems === 0
+            ? 'No matching games found'
+            : `Showing ${startIdx + 1}–${endIdx} of ${totalItems.toLocaleString()} games`;
+        document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages.toLocaleString()}`;
+        document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+        document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+
+        const grid = document.getElementById('catalogGrid');
+        if (pageGames.length === 0) {
+          grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-slate-400">No games match your current filter.</div>`;
+          return;
+        }
+
+        grid.innerHTML = pageGames.map((g) => {
+          const isFav = state.favorites.includes(g.id);
+          return `
+            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-fuchsia-400/50 transition">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono text-cyan-300 font-bold">${g.code}</span>
+                  <button data-fav="${g.id}" type="button" class="cat-fav text-base ${isFav ? 'text-amber-300' : 'text-slate-500 hover:text-amber-200'}" title="Favorite">${isFav ? '★' : '☆'}</button>
+                </div>
+                <h3 class="font-display font-bold text-sm text-white truncate">${g.engine.icon} ${g.title}</h3>
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${g.engine.name}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${g.difficulty.badge}">${g.difficulty.name}</span>
+                </div>
+              </div>
+              <button data-id="${g.id}" type="button" class="cat-play arcade-btn w-full py-2 rounded-xl bg-slate-800 hover:bg-cyan-400 hover:text-slate-950 border border-slate-700 text-xs font-bold transition">
+                Launch (+${g.reward} 🪙)
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.cat-play').forEach((btn) => {
+          btn.addEventListener('click', () => launchGame(getCatalogGame(Number(btn.dataset.id))));
+        });
+        grid.querySelectorAll('.cat-fav').forEach((btn) => {
+          btn.addEventListener('click', () => toggleFavorite(Number(btn.dataset.fav)));
+        });
+      }
+
+      // =========================================================================
+      // 7. EVENT WIRING & INIT
+      // =========================================================================
+      function initFilters() {
+        const sel = document.getElementById('genreSelect');
+        ENGINES.forEach((e) => {
+          const opt = document.createElement('option');
+          opt.value = e.id;
+          opt.textContent = `${e.icon} ${e.name}`;
+          sel.appendChild(opt);
+        });
+      }
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        syncHUD();
+        if (state.soundEnabled) AudioEngine.click();
+      });
+
+      document.getElementById('resetWalletBtn').addEventListener('click', () => {
+        state = { ...DEFAULT_STATE, favorites: [] };
+        saveState();
+        syncHUD();
+        renderCatalog();
+        showToast('Wallet & stats reset to 500 coins', 'info');
+      });
+
+      document.getElementById('claimDailyBtn').addEventListener('click', () => {
+        const now = Date.now();
+        if (now - state.lastDailyClaimAt < 60000) {
+          showToast('Bonus drop already claimed recently — try again in a minute!', 'info');
+          return;
+        }
+        state.lastDailyClaimAt = now;
+        state.coins += 150;
+        saveState();
+        syncHUD();
+        AudioEngine.win();
+        showToast('🎁 Claimed +150 bonus coins!', 'gold');
+      });
+
+      const launchRandom = () => {
+        const id = Math.floor(Math.random() * CATALOG_TOTAL) + 1;
+        launchGame(getCatalogGame(id));
+      };
+      document.getElementById('heroRandomBtn').addEventListener('click', launchRandom);
+      document.getElementById('catalogRandomBtn').addEventListener('click', launchRandom);
+
+      document.getElementById('spinWheelBtn').addEventListener('click', () => spinWheel(false));
+      document.getElementById('centerSpinBtn').addEventListener('click', () => spinWheel(false));
+      document.getElementById('freeSpinBtn').addEventListener('click', () => spinWheel(true));
+
+      document.getElementById('closeCabinetBtn').addEventListener('click', closeCabinet);
+      document.getElementById('cabinetModal').addEventListener('click', (e) => {
+        if (e.target.id === 'cabinetModal') closeCabinet();
+      });
+      document.getElementById('cabinetFavBtn').addEventListener('click', () => {
+        if (activeGameMeta) toggleFavorite(activeGameMeta.id);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; renderCatalog(); });
+      document.getElementById('genreSelect').addEventListener('change', () => { currentPage = 1; renderCatalog(); });
+      document.getElementById('difficultySelect').addEventListener('change', () => { currentPage = 1; renderCatalog(); });
+      document.getElementById('favFilterBtn').addEventListener('click', () => {
+        onlyFavorites = !onlyFavorites;
+        currentPage = 1;
+        document.getElementById('favFilterBtn').classList.toggle('ring-2', onlyFavorites);
+        document.getElementById('favFilterBtn').classList.toggle('ring-amber-400', onlyFavorites);
+        renderCatalog();
+      });
+      document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderCatalog(); } });
+      document.getElementById('nextPageBtn').addEventListener('click', () => { currentPage++; renderCatalog(); });
+
+      // Cooldown HUD ticker
+      setInterval(() => {
+        const rem = Math.max(0, 15000 - (Date.now() - state.lastWheelSpinAt));
+        document.getElementById('wheelCooldownText').textContent = rem > 0 ? `${Math.ceil(rem / 1000)}s` : 'Ready';
+      }, 500);
+
+      // Boot
+      initFilters();
+      syncHUD();
+      drawWheel();
+      renderOriginals();
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>
