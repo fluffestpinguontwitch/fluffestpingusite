@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluffest Pingu — Pinguathon Widgets | 95,000+ Custom Stream Widgets</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            arctic: {
+              950: '#040914',
+              900: '#071121',
+              800: '#0c1c36',
+              700: '#132a4f',
+              cyan: '#38bdf8',
+              ice: '#bae6fd',
+              glow: '#0ea5e9',
+              gold: '#f59e0b',
+              goldLight: '#fde68a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #040914;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #132a4f;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    body {
+      background-color: #040914;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.16), transparent),
+        radial-gradient(circle at 90% 25%, rgba(245, 158, 11, 0.06), transparent 35%),
+        radial-gradient(circle at 10% 60%, rgba(14, 165, 233, 0.07), transparent 40%);
+    }
+
+    /* Ambient Hero Snowflakes */
+    .snow-container {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -10px;
+      background: rgba(186, 230, 253, 0.65);
+      border-radius: 50%;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) translateX(25px);
+      }
+    }
+
+    /* Ticker Marquee */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 18s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Subtle Pulse Glow */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); }
+      50% { box-shadow: 0 0 38px rgba(56, 189, 248, 0.55); }
+    }
+    .pulse-glow {
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    /* Wheel Smooth Transition */
+    #wheelCanvas {
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    /* Toast Notification */
+    #toast {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Background Snowfall -->
+  <div class="snow-container" id="bgSnow"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-slate-900/95 border border-sky-400/40 shadow-2xl shadow-sky-950/80 backdrop-blur-xl text-sm font-medium text-white">
+    <span id="toastIcon" class="text-sky-400 text-lg">✓</span>
+    <span id="toastMsg">Widget downloaded!</span>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#040914]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-3 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/25 group-hover:scale-105 transition">
+          <!-- Custom Pingu SVG Icon -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="36" rx="18" ry="22" fill="#0f172a"/>
+            <ellipse cx="32" cy="40" rx="12" ry="15" fill="#f8fafc"/>
+            <circle cx="25" cy="24" r="3.5" fill="#f8fafc"/>
+            <circle cx="39" cy="24" r="3.5" fill="#f8fafc"/>
+            <circle cx="25.5" cy="24.5" r="1.8" fill="#020617"/>
+            <circle cx="38.5" cy="24.5" r="1.8" fill="#020617"/>
+            <polygon points="27,29 37,29 32,36" fill="#f59e0b"/>
+            <ellipse cx="24" cy="56" rx="5" ry="2.5" fill="#f59e0b"/>
+            <ellipse cx="40" cy="56" rx="5" ry="2.5" fill="#f59e0b"/>
+            <path d="M14 28C10 35 11 45 16 48" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M50 28C54 35 53 45 48 48" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-base sm:text-lg tracking-tight text-white">
+            Fluffest <span class="text-sky-400">Pingu</span>
+          </div>
+          <div class="text-[11px] font-medium uppercase tracking-widest text-amber-400/90">
+            Pinguathon Widgets
+          </div>
+        </div>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#flagship" class="hover:text-sky-400 transition">Subathon Timer</a>
+        <a href="#showcases" class="hover:text-sky-400 transition">Custom Showcases</a>
+        <a href="#catalog" class="hover:text-sky-400 transition">95,000+ Library</a>
+        <a href="#setup" class="hover:text-sky-400 transition">OBS Setup</a>
+      </nav>
+
+      <!-- Header CTA -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="downloadSubathonTimer()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-sky-200 transition">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Quick Timer .HTML
+        </button>
+        <a href="#catalog" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-sky-400 to-cyan-500 text-slate-950 hover:from-sky-300 hover:to-cyan-400 shadow-lg shadow-sky-500/25 transition">
+          Explore 95K+
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- 1. HERO SECTION -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-20 lg:pb-24">
+      <div class="text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/25 text-sky-300 text-xs font-semibold tracking-wide mb-6">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          Creator Studio Edition • Standalone OBS &amp; Streamlabs HTML Widgets
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.08] mb-6">
+          Build Unforgettable <br class="hidden sm:block" />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-cyan-400 to-amber-300">Pinguathon Streams</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed mb-9">
+          The premier arctic widget marketplace for Twitch, YouTube &amp; Kick creators. Customize live in your browser, grab truly distinct custom designs, and download zero-dependency <span class="text-sky-300 font-mono text-sm">HTML + CSS + JS</span> files ready for OBS in seconds.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+          <a href="#flagship" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-cyan-500 hover:from-sky-300 hover:to-cyan-400 text-slate-950 font-bold text-sm shadow-xl shadow-sky-500/25 transition transform hover:-translate-y-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Launch Subathon Timer
+          </a>
+          <a href="#catalog" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-white font-semibold text-sm transition transform hover:-translate-y-0.5">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            Browse 95,000+ Widgets
+          </a>
+        </div>
+
+        <!-- Live Stats Bar -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 max-w-4xl mx-auto">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-white/10 backdrop-blur-md">
+            <div class="font-display text-2xl sm:text-3xl font-bold text-white">95,000+</div>
+            <div class="text-xs sm:text-sm text-sky-300/80 mt-1">Custom Widgets</div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-white/10 backdrop-blur-md">
+            <div class="font-display text-2xl sm:text-3xl font-bold text-white">14,820</div>
+            <div class="text-xs sm:text-sm text-emerald-400/90 mt-1 flex items-center justify-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Active Streamers
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-white/10 backdrop-blur-md">
+            <div class="font-display text-2xl sm:text-3xl font-bold text-amber-300">2.4M+</div>
+            <div class="text-xs sm:text-sm text-slate-400 mt-1">Direct .HTML Downloads</div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900/60 border border-white/10 backdrop-blur-md">
+            <div class="font-display text-2xl sm:text-3xl font-bold text-white">100%</div>
+            <div class="text-xs sm:text-sm text-slate-400 mt-1">Standalone &amp; Ad-Free</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FLAGSHIP LIVE INTERACTIVE SUBATHON TIMER -->
+    <section id="flagship" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="rounded-3xl bg-gradient-to-b from-slate-900/90 to-[#061022]/95 border border-sky-400/25 p-5 sm:p-8 lg:p-10 shadow-2xl shadow-sky-950/60 relative overflow-hidden">
+        <!-- Corner Accent -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-sky-500/15 blur-3xl rounded-full pointer-events-none"></div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8 relative z-10">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
+              <span>★</span> Flagship Interactive Widget
+            </div>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">Pinguathon Subathon Timer</h2>
+            <p class="text-sm text-slate-400 mt-1">Test controls live, switch arctic themes, and download your customized standalone OBS browser source.</p>
+          </div>
+
+          <button onclick="downloadSubathonTimer()" class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download Widget (.html)
+          </button>
+        </div>
+
+        <!-- Live Timer Preview Stage -->
+        <div id="flagshipStage" class="rounded-2xl border border-white/15 bg-gradient-to-br from-sky-950/80 via-slate-900 to-slate-950 p-6 sm:p-10 text-center transition-all duration-300 pulse-glow relative z-10 mb-7">
+          <div id="flagshipBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-4">
+            <span class="w-2 h-2 rounded-full bg-sky-400" id="flagshipDot"></span>
+            <span id="flagshipStatusLabel">READY FOR PINGUATHON</span>
+          </div>
+
+          <div id="flagshipTime" class="font-mono font-bold text-5xl sm:text-7xl lg:text-8xl tracking-wider text-white tabular-nums drop-shadow-lg my-2">
+            04:00:00
+          </div>
+
+          <div id="flagshipSubtext" class="text-xs sm:text-sm text-sky-200/80 font-medium mt-3 tracking-wide">
+            +1m per Sub • +5m per Tier 3 • +10m per 500 Bits
+          </div>
+
+          <!-- Cap Progress Bar (optional toggle) -->
+          <div id="flagshipCapBar" class="hidden max-w-md mx-auto mt-5">
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+              <span>Cap Progress</span>
+              <span id="flagshipCapText">4h / 24h MAX</span>
+            </div>
+            <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+              <div id="flagshipCapFill" class="h-full bg-gradient-to-r from-sky-400 to-amber-400 transition-all duration-300" style="width: 16.6%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Controls Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 relative z-10">
+          <!-- Playback Controls -->
+          <div class="lg:col-span-5 flex flex-wrap items-center gap-2.5 p-4 rounded-2xl bg-slate-950/60 border border-white/10">
+            <span class="w-full text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Playback</span>
+            <button onclick="timerStartPause()" id="timerPlayBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
+              Start Timer
+            </button>
+            <button onclick="timerReset()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition">
+              Reset
+            </button>
+            <button onclick="timerAdd(-300)" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-300 font-mono text-xs font-semibold transition">
+              -5m
+            </button>
+          </div>
+
+          <!-- Add Time Buttons -->
+          <div class="lg:col-span-4 flex flex-wrap items-center gap-2 p-4 rounded-2xl bg-slate-950/60 border border-white/10">
+            <span class="w-full text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Simulate Events (Add Time)</span>
+            <button onclick="timerAdd(60)" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-300 font-mono text-xs font-bold transition">+1m</button>
+            <button onclick="timerAdd(300)" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-300 font-mono text-xs font-bold transition">+5m</button>
+            <button onclick="timerAdd(600)" class="flex-1 px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-300 font-mono text-xs font-bold transition">+10m</button>
+            <button onclick="timerAdd(3600)" class="flex-1 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/25 text-amber-300 font-mono text-xs font-bold transition">+1h</button>
+          </div>
+
+          <!-- Theme & Toggles -->
+          <div class="lg:col-span-3 flex flex-col justify-between gap-2 p-4 rounded-2xl bg-slate-950/60 border border-white/10">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Theme &amp; Options</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setFlagshipTheme('frost')" id="themeFrost" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/25 border border-sky-400 text-sky-200 transition">Frost</button>
+              <button onclick="setFlagshipTheme('midnight')" id="themeMidnight" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition">Midnight</button>
+              <button onclick="setFlagshipTheme('gold')" id="themeGold" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition">Gold</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 text-xs text-slate-300">
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="capToggle" onchange="toggleCap()" class="accent-sky-400 rounded" />
+                <span>24h Cap</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="soundToggle" checked class="accent-amber-400 rounded" />
+                <span>Chime</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPLETELY CUSTOM LIVE WIDGET SHOWCASES -->
+    <section id="showcases" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-sky-400 mb-2">Hand-Crafted Originals</div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Distinct Live Widget Showcases</h2>
+          <p class="text-sm text-slate-400 mt-1.5">Zero cookie-cutter clones — every widget below runs live with unique mechanics and instant `.html` export.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Showcase 1: Iceberg Sub Goal Thermometer -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 hover:border-sky-400/40 p-6 flex flex-col justify-between transition group">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 text-[11px] font-bold">GOAL THERMOMETER</span>
+              <span class="text-xs text-slate-500 font-mono">v3.2</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Iceberg Sub Goal</h3>
+            <p class="text-xs text-slate-400 mb-5">Animated glacier water level that rises smoothly with every new subscriber.</p>
+
+            <!-- Live Mini Preview -->
+            <div class="rounded-2xl bg-[#030a18] border border-white/10 p-5 mb-5">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-sky-200">Cosplay Stream Goal</span>
+                <span class="font-mono text-amber-300"><span id="icebergVal">340</span> / 500</span>
+              </div>
+              <div class="h-6 rounded-full bg-slate-800 overflow-hidden p-1 border border-white/10">
+                <div id="icebergBar" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 transition-all duration-500" style="width: 68%;"></div>
+              </div>
+              <div class="flex gap-2 mt-4">
+                <button onclick="bumpIceberg(10)" class="flex-1 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-semibold transition">+10 Subs</button>
+                <button onclick="bumpIceberg(-10)" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs transition">-10</button>
+              </div>
+            </div>
+          </div>
+          <button onclick="openWidgetModalById('showcase-iceberg')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-sky-500 hover:text-slate-950 border border-white/10 text-sm font-semibold text-white transition">
+            Customize &amp; Download (.html)
+          </button>
+        </div>
+
+        <!-- Showcase 2: Rotating Arctic Alert Ticker -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 hover:border-amber-400/40 p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">ALERT TICKER</span>
+              <span class="text-xs text-slate-500 font-mono">v2.8</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Arctic Event Ticker</h3>
+            <p class="text-xs text-slate-400 mb-5">Seamless scrolling marquee banner for recent subs, raids, bits &amp; donations.</p>
+
+            <!-- Live Mini Preview -->
+            <div class="rounded-2xl bg-[#030a18] border border-white/10 p-5 mb-5 overflow-hidden">
+              <div class="rounded-xl bg-gradient-to-r from-sky-950 to-slate-900 border border-sky-400/30 py-3 overflow-hidden">
+                <div class="animate-marquee gap-8 text-xs font-semibold text-sky-100 px-4">
+                  <span>❄️ FrostyNerd <span class="text-sky-400">Subscribed (T1)</span></span>
+                  <span>👑 PinguKing <span class="text-amber-300">Gifted 25 Subs</span></span>
+                  <span>💎 ArcticFox <span class="text-emerald-400">1,000 Bits</span></span>
+                  <span>🚀 GlacierRaid <span class="text-purple-300">Raided w/ 142</span></span>
+                  <!-- Duplicate for seamless loop -->
+                  <span>❄️ FrostyNerd <span class="text-sky-400">Subscribed (T1)</span></span>
+                  <span>👑 PinguKing <span class="text-amber-300">Gifted 25 Subs</span></span>
+                  <span>💎 ArcticFox <span class="text-emerald-400">1,000 Bits</span></span>
+                  <span>🚀 GlacierRaid <span class="text-purple-300">Raided w/ 142</span></span>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-3 text-center">Hover ticker to pause • Full color &amp; speed control</p>
+            </div>
+          </div>
+          <button onclick="openWidgetModalById('showcase-ticker')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-amber-400 hover:text-slate-950 border border-white/10 text-sm font-semibold text-white transition">
+            Customize &amp; Download (.html)
+          </button>
+        </div>
+
+        <!-- Showcase 3: Animated Chat Bubble Overlay -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 hover:border-emerald-400/40 p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">CHAT OVERLAY</span>
+              <span class="text-xs text-slate-500 font-mono">v4.1</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Glacier Chat Bubbles</h3>
+            <p class="text-xs text-slate-400 mb-5">Frosted glass chat messages with custom badges and smooth pop-in physics.</p>
+
+            <!-- Live Mini Preview -->
+            <div class="rounded-2xl bg-[#030a18] border border-white/10 p-4 mb-5 space-y-2.5 h-[132px] overflow-hidden flex flex-col justify-end" id="demoChatBox">
+              <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                <span class="font-bold text-sky-400">IceQueen:</span> <span class="text-slate-200">NOOT NOOT! Best subathon!</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                <span class="font-bold text-amber-400">WaddlesTV:</span> <span class="text-slate-200">Just dropped 5 gift subs 🐧</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="openWidgetModalById('showcase-chat')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-emerald-400 hover:text-slate-950 border border-white/10 text-sm font-semibold text-white transition">
+            Customize &amp; Download (.html)
+          </button>
+        </div>
+
+        <!-- Showcase 4: Hype Train Blizzard Meter -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 hover:border-purple-400/40 p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 text-[11px] font-bold">HYPE METER</span>
+              <span class="text-xs text-slate-500 font-mono">v1.9</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Blizzard Hype Train</h3>
+            <p class="text-xs text-slate-400 mb-5">Tracks live hype levels with storm intensity glow and level-up flash.</p>
+
+            <!-- Live Mini Preview -->
+            <div class="rounded-2xl bg-[#030a18] border border-white/10 p-5 mb-5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-purple-300">LVL <span id="blizzardLvl">3</span> BLIZZARD</span>
+                <span class="font-mono text-xs text-sky-300" id="blizzardPct">74%</span>
+              </div>
+              <div class="h-3.5 rounded-full bg-slate-800 overflow-hidden mb-3">
+                <div id="blizzardFill" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-sky-400 to-cyan-300 transition-all duration-300" style="width: 74%;"></div>
+              </div>
+              <button onclick="boostBlizzard()" class="w-full py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 text-xs font-semibold transition">
+                ⚡ Trigger Hype Surge
+              </button>
+            </div>
+          </div>
+          <button onclick="openWidgetModalById('showcase-blizzard')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-purple-400 hover:text-slate-950 border border-white/10 text-sm font-semibold text-white transition">
+            Customize &amp; Download (.html)
+          </button>
+        </div>
+
+        <!-- Showcase 5: Live Follower / Sub Flip Counter -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 hover:border-cyan-400/40 p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 text-[11px] font-bold">FLIP COUNTER</span>
+              <span class="text-xs text-slate-500 font-mono">v3.0</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Mechanical Sub Counter</h3>
+            <p class="text-xs text-slate-400 mb-5">Crisp split-flap digital cards built for subathons and follower milestones.</p>
+
+            <!-- Live Mini Preview -->
+            <div class="rounded-2xl bg-[#030a18] border border-white/10 p-5 mb-5 flex flex-col items-center">
+              <div class="flex gap-1.5 font-mono font-bold text-2xl text-white mb-3" id="flipDigits">
+                <span class="w-9 h-12 rounded-lg bg-slate-800 border border-white/15 flex items-center justify-center shadow-inner">0</span>
+                <span class="w-9 h-12 rounded-lg bg-slate-800 border border-white/15 flex items-center justify-center shadow-inner">1</span>
+                <span class="w-9 h-12 rounded-lg bg-slate-800 border border-white/15 flex items-center justify-center shadow-inner">4</span>
+                <span class="w-9 h-12 rounded-lg bg-slate-800 border border-white/15 flex items-center justify-center shadow-inner">8</span>
+                <span class="w-9 h-12 rounded-lg bg-slate-800 border border-sky-400/40 flex items-center justify-center shadow-inner text-sky-300">2</span>
+              </div>
+              <button onclick="bumpFlipCounter()" class="px-4 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-xs font-semibold transition">
+                +1 New Sub
+              </button>
+            </div>
+          </div>
+          <button onclick="openWidgetModalById('showcase-flip')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-cyan-400 hover:text-slate-950 border border-white/10 text-sm font-semibold text-white transition">
+            Customize &amp; Download (.html)
+          </button>
+        </div>
+
+        <!-- Showcase 6: Pinguathon Wheel of Chaos -->
+        <div class="rounded-3xl bg-slate-900/70 border border-white/10 hover:border-amber-400/40 p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold">MINIGAME WHEEL</span>
+              <span class="text-xs text-slate-500 font-mono">v5.0</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1">Wheel of Chaos</h3>
+            <p class="text-xs text-slate-400 mb-5">Interactive subathon spin wheel with physics easing and winner readout.</p>
+
+            <!-- Live Mini Preview -->
+            <div class="rounded-2xl bg-[#030a18] border border-white/10 p-4 mb-5 flex items-center justify-between gap-4">
+              <div class="relative w-24 h-24 shrink-0">
+                <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[6px] border-r-[6px] border-t-[10px] border-l-transparent border-r-transparent border-t-amber-400"></div>
+                <canvas id="wheelCanvas" width="96" height="96" class="w-24 h-24 rounded-full border-2 border-white/20"></canvas>
+              </div>
+              <div class="flex-1 text-left">
+                <div class="text-[11px] text-slate-400 mb-1">Last Result</div>
+                <div id="wheelResult" class="font-display font-bold text-sm text-amber-300 mb-3">Ready to Spin!</div>
+                <button onclick="spinWheel()" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">
+                  Spin Wheel
+                </button>
+              </div>
+            </div>
+          </div>
+          <button onclick="openWidgetModalById('showcase-wheel')" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-amber-400 hover:text-slate-950 border border-white/10 text-sm font-semibold text-white transition">
+            Customize &amp; Download (.html)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE 95,000+ WIDGET CATALOG & DISCOVERY ENGINE -->
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="rounded-3xl bg-slate-900/50 border border-white/10 p-6 sm:p-8 lg:p-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-sky-400 mb-2">Procedural Discovery Engine</div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">95,000+ Custom Widget Library</h2>
+            <p class="text-sm text-slate-400 mt-1">Search, filter by category, preview live, and download any widget as a standalone HTML file.</p>
+          </div>
+
+          <!-- Search Input -->
+          <div class="w-full lg:w-80 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="catalogSearch" oninput="applyCatalogFilters()" type="text" placeholder="Search 95,000+ widgets..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500 transition" />
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-3 mb-6" id="categoryTabs">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Results Info & Sort -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 text-xs text-slate-400">
+          <div>Showing <span id="showingCount" class="font-bold text-white">12</span> of <span class="font-bold text-sky-300">95,420</span> unique custom widgets</div>
+          <div class="flex items-center gap-2">
+            <span>Sort by:</span>
+            <select id="catalogSort" onchange="applyCatalogFilters()" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-slate-200 focus:outline-none focus:border-sky-400">
+              <option value="popular">Most Popular</option>
+              <option value="newest">Newest Releases</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Load More Button -->
+        <div class="text-center mt-10">
+          <button onclick="loadMoreWidgets()" class="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-sm font-semibold text-white transition">
+            Load More Custom Widgets
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 3-STEP OBS / STREAMLABS SETUP GUIDE -->
+    <section id="setup" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">Zero Coding Required</div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Setup in OBS &amp; Streamlabs in 30s</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-7 rounded-3xl bg-slate-900/60 border border-white/10">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center font-display font-bold text-sky-300 text-lg mb-5">1</div>
+          <h3 class="font-display font-bold text-lg text-white mb-2">Customize &amp; Download</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Pick any widget from our 95,000+ catalog, tweak colors, text, and scale live, then click <span class="text-sky-300 font-semibold">Download (.html)</span>.</p>
+        </div>
+        <div class="p-7 rounded-3xl bg-slate-900/60 border border-white/10">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center font-display font-bold text-amber-300 text-lg mb-5">2</div>
+          <h3 class="font-display font-bold text-lg text-white mb-2">Add Browser Source</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">In OBS Studio or Streamlabs, add a new <span class="text-white font-semibold">Browser</span> source and check <span class="text-amber-300 font-semibold">Local file</span>.</p>
+        </div>
+        <div class="p-7 rounded-3xl bg-slate-900/60 border border-white/10">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center font-display font-bold text-emerald-300 text-lg mb-5">3</div>
+          <h3 class="font-display font-bold text-lg text-white mb-2">Go Live &amp; Chill</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Set width/height (e.g. 800×250) and you’re done. Every widget has a transparent background out of the box.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-[#030712]/90 relative z-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <span class="font-display font-bold text-white text-sm">Fluffest <span class="text-sky-400">Pingu</span></span>
+        <span>•</span>
+        <span>Pinguathon Widgets Studio</span>
+      </div>
+      <div>© 2026 Fluffest Pingu Creator Hub. All downloadable widgets are standalone HTML + CSS + JS.</div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE WIDGET PREVIEW & DOWNLOAD MODAL -->
+  <div id="widgetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#071121] border border-sky-400/30 shadow-2xl p-6 sm:p-8 relative">
+      <button onclick="closeWidgetModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 transition">✕</button>
+
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span id="modalCategory" class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 text-[11px] font-bold uppercase">CATEGORY</span>
+        <span id="modalRating" class="text-xs text-amber-300 font-semibold">★ 4.9</span>
+      </div>
+      <h3 id="modalTitle" class="font-display text-2xl sm:text-3xl font-bold text-white mb-1">Widget Title</h3>
+      <p id="modalDesc" class="text-sm text-slate-400 mb-6">Widget description goes here.</p>
+
+      <!-- Live Preview Box -->
+      <div class="rounded-2xl bg-[#020612] border border-white/15 p-8 mb-6 flex items-center justify-center min-h-[150px] overflow-hidden" id="modalPreviewArea">
+        <!-- Rendered live widget preview -->
+      </div>
+
+      <!-- Customizer Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 p-4 rounded-2xl bg-slate-950/60 border border-white/10">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Display Label</label>
+          <input id="customLabel" oninput="updateModalPreview()" type="text" value="Pinguathon Live" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Accent Color</label>
+          <input id="customColor" oninput="updateModalPreview()" type="color" value="#38bdf8" class="w-full h-8 rounded-lg bg-slate-900 border border-white/15 cursor-pointer" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Scale (<span id="scaleVal">100</span>%)</label>
+          <input id="customScale" oninput="updateModalPreview()" type="range" min="70" max="135" value="100" class="w-full accent-sky-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Opacity (<span id="opacityVal">100</span>%)</label>
+          <input id="customOpacity" oninput="updateModalPreview()" type="range" min="40" max="100" value="100" class="w-full accent-amber-400" />
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-6">
+        <button onclick="downloadModalWidget()" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-cyan-500 hover:from-sky-300 hover:to-cyan-400 text-slate-950 font-bold text-sm transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download Standalone (.html)
+        </button>
+        <button onclick="copyBrowserSourceUrl()" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition">
+          Copy Browser Source URL
+        </button>
+      </div>
+
+      <!-- Live Code Snippet -->
+      <div class="rounded-2xl bg-slate-950 border border-white/10 overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2 border-b border-white/10 text-[11px] font-mono text-slate-400">
+          <span>STANDALONE HTML + CSS + JS PREVIEW</span>
+          <span class="text-sky-400">Ready for OBS</span>
+        </div>
+        <pre id="modalCodePreview" class="p-4 text-[11px] font-mono text-sky-200/90 overflow-x-auto max-h-40 leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    /* ==========================================
+       1. BACKGROUND SNOWFALL
+    ========================================== */
+    function initSnow() {
+      const container = document.getElementById('bgSnow');
+      for (let i = 0; i < 32; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'flake';
+        const size = Math.random() * 4 + 2;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.opacity = (Math.random() * 0.5 + 0.2).toFixed(2);
+        flake.style.animationDuration = `${Math.random() * 10 + 8}s`;
+        flake.style.animationDelay = `${Math.random() * -15}s`;
+        container.appendChild(flake);
+      }
+    }
+
+    /* ==========================================
+       2. TOAST NOTIFICATION
+    ========================================== */
+    function showToast(message, icon = '✓') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    /* ==========================================
+       3. DOWNLOAD HELPER (REAL BLOB .HTML)
+    ========================================== */
+    function triggerDownload(filename, htmlContent) {
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`, '⬇');
+    }
+
+    /* ==========================================
+       4. FLAGSHIP SUBATHON TIMER LOGIC
+    ========================================== */
+    let timerSeconds = 4 * 3600;
+    let timerInterval = null;
+    let timerRunning = false;
+    let timerTheme = 'frost';
+    const MAX_CAP = 24 * 3600;
+
+    function formatHMS(sec) {
+      const s = Math.max(0, sec);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      return [h, m, rem].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function playChime() {
+      if (!document.getElementById('soundToggle').checked) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function renderFlagshipTimer() {
+      document.getElementById('flagshipTime').textContent = formatHMS(timerSeconds);
+      const capOn = document.getElementById('capToggle').checked;
+      if (capOn) {
+        const pct = Math.min(100, (timerSeconds / MAX_CAP) * 100);
+        document.getElementById('flagshipCapFill').style.width = `${pct}%`;
+        document.getElementById('flagshipCapText').textContent = `${(timerSeconds/3600).toFixed(1)}h / 24h MAX`;
+      }
+    }
+
+    function timerStartPause() {
+      const btn = document.getElementById('timerPlayBtn');
+      const status = document.getElementById('flagshipStatusLabel');
+      const dot = document.getElementById('flagshipDot');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'Resume Timer';
+        status.textContent = 'PAUSED';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      } else {
+        timerRunning = true;
+        btn.textContent = 'Pause Timer';
+        status.textContent = 'LIVE PINGUATHON';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            renderFlagshipTimer();
+          } else {
+            timerStartPause();
+            status.textContent = 'SUBATHON COMPLETE!';
+          }
+        }, 1000);
+      }
+    }
+
+    function timerReset() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 4 * 3600;
+      document.getElementById('timerPlayBtn').textContent = 'Start Timer';
+      document.getElementById('flagshipStatusLabel').textContent = 'READY FOR PINGUATHON';
+      document.getElementById('flagshipDot').className = 'w-2 h-2 rounded-full bg-sky-400';
+      renderFlagshipTimer();
+    }
+
+    function timerAdd(sec) {
+      const capOn = document.getElementById('capToggle').checked;
+      timerSeconds = Math.max(0, timerSeconds + sec);
+      if (capOn) timerSeconds = Math.min(MAX_CAP, timerSeconds);
+      renderFlagshipTimer();
+      playChime();
+    }
+
+    function toggleCap() {
+      const capOn = document.getElementById('capToggle').checked;
+      document.getElementById('flagshipCapBar').classList.toggle('hidden', !capOn);
+      renderFlagshipTimer();
+    }
+
+    function setFlagshipTheme(theme) {
+      timerTheme = theme;
+      const stage = document.getElementById('flagshipStage');
+      const timeEl = document.getElementById('flagshipTime');
+      const badge = document.getElementById('flagshipBadge');
+      ['themeFrost', 'themeMidnight', 'themeGold'].forEach(id => {
+        document.getElementById(id).className = 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 transition';
+      });
+      if (theme === 'frost') {
+        document.getElementById('themeFrost').className = 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/25 border border-sky-400 text-sky-200 transition';
+        stage.className = 'rounded-2xl border border-white/15 bg-gradient-to-br from-sky-950/80 via-slate-900 to-slate-950 p-6 sm:p-10 text-center transition-all duration-300 pulse-glow relative z-10 mb-7';
+        timeEl.className = 'font-mono font-bold text-5xl sm:text-7xl lg:text-8xl tracking-wider text-white tabular-nums drop-shadow-lg my-2';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-4';
+      } else if (theme === 'midnight') {
+        document.getElementById('themeMidnight').className = 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-purple-500/25 border border-purple-400 text-purple-200 transition';
+        stage.className = 'rounded-2xl border border-purple-400/25 bg-gradient-to-br from-[#0f0722] via-slate-950 to-black p-6 sm:p-10 text-center transition-all duration-300 relative z-10 mb-7';
+        timeEl.className = 'font-mono font-bold text-5xl sm:text-7xl lg:text-8xl tracking-wider text-purple-200 tabular-nums drop-shadow-lg my-2';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-semibold mb-4';
+      } else {
+        document.getElementById('themeGold').className = 'px-2 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/25 border border-amber-400 text-amber-200 transition';
+        stage.className = 'rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-950/60 via-slate-950 to-black p-6 sm:p-10 text-center transition-all duration-300 relative z-10 mb-7';
+        timeEl.className = 'font-mono font-bold text-5xl sm:text-7xl lg:text-8xl tracking-wider text-amber-300 tabular-nums drop-shadow-lg my-2';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-4';
+      }
+    }
+
+    function downloadSubathonTimer() {
+      const color = timerTheme === 'gold' ? '#fbbf24' : timerTheme === 'midnight' ? '#c084fc' : '#38bdf8';
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pinguathon Subathon Timer</title>
+<style>
+  body { margin:0; background:transparent; display:flex; align-items:center; justify-content:center; height:100vh; font-family:system-ui,sans-serif; }
+  .box { background:rgba(4,9,20,0.88); border:2px solid ${color}; border-radius:20px; padding:24px 40px; text-align:center; box-shadow:0 0 30px ${color}44; }
+  .label { color:${color}; font-size:13px; letter-spacing:3px; font-weight:700; text-transform:uppercase; }
+  .time { color:#fff; font-family:monospace; font-size:64px; font-weight:800; margin:6px 0; }
+  .btns button { margin:4px; padding:6px 12px; border:none; border-radius:8px; background:${color}; color:#040914; font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="label">Fluffest Pingu • Pinguathon</div>
+    <div class="time" id="t">${formatHMS(timerSeconds)}</div>
+    <div class="btns">
+      <button onclick="add(60)">+1m</button>
+      <button onclick="add(300)">+5m</button>
+      <button onclick="toggle()">Start/Pause</button>
+    </div>
+  </div>
+<script>
+  let s = ${timerSeconds}, run = true;
+  const el = document.getElementById('t');
+  const fmt = n => [Math.floor(n/3600), Math.floor((n%3600)/60), n%60].map(v=>String(v).padStart(2,'0')).join(':');
+  setInterval(()=>{ if(run && s>0){ s--; el.textContent=fmt(s); } }, 1000);
+  function add(x){ s+=x; el.textContent=fmt(s); }
+  function toggle(){ run=!run; }
+<\/script>
+</body>
+</html>`;
+      triggerDownload(`pinguathon-subathon-timer-${timerTheme}.html`, html);
+    }
+
+    /* ==========================================
+       5. SHOWCASE INTERACTIVE DEMOS
+    ========================================== */
+    let icebergCount = 340;
+    function bumpIceberg(delta) {
+      icebergCount = Math.max(0, Math.min(500, icebergCount + delta));
+      document.getElementById('icebergVal').textContent = icebergCount;
+      document.getElementById('icebergBar').style.width = `${(icebergCount / 500) * 100}%`;
+    }
+
+    let blizzardLvl = 3;
+    let blizzardPct = 74;
+    function boostBlizzard() {
+      blizzardPct += 18;
+      if (blizzardPct >= 100) {
+        blizzardPct -= 100;
+        blizzardLvl++;
+      }
+      document.getElementById('blizzardLvl').textContent = blizzardLvl;
+      document.getElementById('blizzardPct').textContent = `${blizzardPct}%`;
+      document.getElementById('blizzardFill').style.width = `${blizzardPct}%`;
+    }
+
+    let flipNum = 1482;
+    function bumpFlipCounter() {
+      flipNum++;
+      const str = String(flipNum).padStart(5, '0');
+      const container = document.getElementById('flipDigits');
+      container.innerHTML = str.split('').map((d, i) =>
+        `<span class="w-9 h-12 rounded-lg bg-slate-800 border ${i===4?'border-sky-400/50 text-sky-300':'border-white/15 text-white'} flex items-center justify-center shadow-inner">${d}</span>`
+      ).join('');
+    }
+
+    // Wheel of Chaos Canvas
+    const wheelSlices = ['+10m', 'Hydrate', 'Spin x2', 'No Blink', 'Gift Sub', 'SING!'];
+    const wheelColors = ['#0284c7', '#f59e0b', '#7c3aed', '#059669', '#e11d48', '#0ea5e9'];
+    let wheelDeg = 0;
+
+    function drawWheel() {
+      const c = document.getElementById('wheelCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const arc = (2 * Math.PI) / wheelSlices.length;
+      wheelSlices.forEach((label, i) => {
+        ctx.beginPath();
+        ctx.moveTo(48, 48);
+        ctx.arc(48, 48, 48, i * arc, (i + 1) * arc);
+        ctx.fillStyle = wheelColors[i];
+        ctx.fill();
+        ctx.save();
+        ctx.translate(48, 48);
+        ctx.rotate(i * arc + arc / 2);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(label, 42, 3);
+        ctx.restore();
+      });
+    }
+
+    function spinWheel() {
+      const extra = 720 + Math.floor(Math.random() * 360);
+      wheelDeg += extra;
+      document.getElementById('wheelCanvas').style.transform = `rotate(${wheelDeg}deg)`;
+      const idx = Math.floor(((360 - (wheelDeg % 360)) % 360) / (360 / wheelSlices.length));
+      setTimeout(() => {
+        document.getElementById('wheelResult').textContent = wheelSlices[idx] || wheelSlices[0];
+      }, 4000);
+    }
+
+    /* ==========================================
+       6. PROCEDURAL 95,000+ WIDGET CATALOG
+    ========================================== */
+    const CATEGORIES = [
+      'All Widgets',
+      'Subathon & Timers',
+      'Chat & Alerts',
+      'Goals & Progress',
+      'Hype & Minigames',
+      'Audio & Media',
+      'Overlays & Scenes',
+      'Stats & Counters',
+      'Community & Polls'
+    ];
+
+    const PREFIXES = ['Arctic', 'Glacier', 'Pingu', 'Frostbite', 'Aurora', 'Tundra', 'Snowdrift', 'Polar', 'Noot', 'Iceberg', 'Blizzard', 'Crystal'];
+    const CORES = ['Sub Goal', 'Alert Box', 'Timer Bar', 'Chat Feed', 'Hype Meter', 'Flip Counter', 'Spin Wheel', 'Event Ticker', 'Poll Card', 'Viewer Gauge', 'Music Pill', 'Raid Banner'];
+    const STYLES = ['Neon Ice', 'Frosted Glass', 'Gold Crown', 'Cyber Slate', 'Minimal Pill', 'Retro Pixel'];
+
+    let activeCategory = 'All Widgets';
+    let catalogLimit = 12;
+    let catalogWidgets = [];
+
+    function generateCatalog(count = 48) {
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const cat = CATEGORIES[1 + (i % (CATEGORIES.length - 1))];
+        const name = `${PREFIXES[i % PREFIXES.length]} ${CORES[(i * 3) % CORES.length]}`;
+        const style = STYLES[i % STYLES.length];
+        const accents = ['#38bdf8', '#f59e0b', '#a855f7', '#10b981', '#f43f5e', '#22d3ee'];
+        list.push({
+          id: `w-${i + 1}`,
+          title: name,
+          style,
+          category: cat,
+          accent: accents[i % accents.length],
+          rating: (4.6 + ((i * 7) % 4) * 0.1).toFixed(1),
+          downloads: ((i * 137) % 90 + 12) + 'K',
+          desc: `Custom ${style.toLowerCase()} ${cat.toLowerCase()} browser source built specifically for Pinguathon streams.`,
+          type: CORES[(i * 3) % CORES.length]
+        });
+      }
+      return list;
+    }
+
+    function renderCategoryTabs() {
+      const wrap = document.getElementById('categoryTabs');
+      wrap.innerHTML = CATEGORIES.map(cat => `
+        <button onclick="selectCategory('${cat}')" class="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold border transition ${
+          activeCategory === cat
+            ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-lg shadow-sky-500/20'
+            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+        }">${cat}</button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryTabs();
+      applyCatalogFilters();
+    }
+
+    function applyCatalogFilters() {
+      const q = document.getElementById('catalogSearch').value.toLowerCase().trim();
+      let filtered = catalogWidgets.filter(w => {
+        const matchCat = activeCategory === 'All Widgets' || w.category === activeCategory;
+        const matchQ = !q || w.title.toLowerCase().includes(q) || w.style.toLowerCase().includes(q) || w.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const sort = document.getElementById('catalogSort').value;
+      if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+      if (sort === 'newest') filtered.reverse();
+
+      const visible = filtered.slice(0, catalogLimit);
+      document.getElementById('showingCount').textContent = visible.length;
+
+      document.getElementById('catalogGrid').innerHTML = visible.map(w => `
+        <div class="rounded-2xl bg-slate-900/80 border border-white/10 hover:border-sky-400/40 p-5 flex flex-col justify-between transition group">
+          <div>
+            <div class="h-24 rounded-xl bg-[#030a18] border border-white/10 mb-4 flex items-center justify-center p-3 relative overflow-hidden">
+              <div class="absolute inset-0 opacity-20" style="background:radial-gradient(circle at 50% 0%, ${w.accent}, transparent 70%);"></div>
+              <div class="relative text-center">
+                <div class="text-[10px] font-bold uppercase tracking-widest mb-1" style="color:${w.accent}">${w.style}</div>
+                <div class="font-display font-bold text-sm text-white">${w.type}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span class="truncate">${w.category}</span>
+              <span class="text-amber-300 font-semibold shrink-0">★ ${w.rating}</span>
+            </div>
+            <h3 class="font-display font-bold text-base text-white group-hover:text-sky-300 transition mb-1">${w.title}</h3>
+            <p class="text-xs text-slate-400 line-clamp-2 mb-4">${w.desc}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-white/5">
+            <span class="text-[11px] font-mono text-slate-500">${w.downloads} downloads</span>
+            <button onclick="openWidgetModalById('${w.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-400 hover:text-slate-950 text-sky-300 text-xs font-bold transition">
+              Preview &amp; Get
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadMoreWidgets() {
+      catalogLimit += 8;
+      if (catalogLimit > catalogWidgets.length) {
+        catalogWidgets = generateCatalog(catalogLimit + 16);
+      }
+      applyCatalogFilters();
+    }
+
+    /* ==========================================
+       7. INTERACTIVE PREVIEW & DOWNLOAD MODAL
+    ========================================== */
+    let currentModalWidget = null;
+
+    const SHOWCASE_MAP = {
+      'showcase-iceberg': { id: 'showcase-iceberg', title: 'Iceberg Sub Goal', category: 'Goals & Progress', rating: '4.9', accent: '#38bdf8', desc: 'Animated glacier water level that rises smoothly with every new subscriber.' },
+      'showcase-ticker': { id: 'showcase-ticker', title: 'Arctic Event Ticker', category: 'Chat & Alerts', rating: '4.8', accent: '#f59e0b', desc: 'Seamless scrolling marquee banner for recent subs, raids, bits & donations.' },
+      'showcase-chat': { id: 'showcase-chat', title: 'Glacier Chat Bubbles', category: 'Chat & Alerts', rating: '5.0', accent: '#10b981', desc: 'Frosted glass chat messages with custom badges and smooth pop-in physics.' },
+      'showcase-blizzard': { id: 'showcase-blizzard', title: 'Blizzard Hype Train', category: 'Hype & Minigames', rating: '4.9', accent: '#a855f7', desc: 'Tracks live hype levels with storm intensity glow and level-up flash.' },
+      'showcase-flip': { id: 'showcase-flip', title: 'Mechanical Sub Counter', category: 'Stats & Counters', rating: '4.8', accent: '#22d3ee', desc: 'Crisp split-flap digital cards built for subathons and follower milestones.' },
+      'showcase-wheel': { id: 'showcase-wheel', title: 'Wheel of Chaos', category: 'Hype & Minigames', rating: '5.0', accent: '#f59e0b', desc: 'Interactive subathon spin wheel with physics easing and winner readout.' }
+    };
+
+    function openWidgetModalById(id) {
+      currentModalWidget = SHOWCASE_MAP[id] || catalogWidgets.find(w => w.id === id) || catalogWidgets[0];
+      document.getElementById('modalCategory').textContent = currentModalWidget.category;
+      document.getElementById('modalRating').textContent = `★ ${currentModalWidget.rating}`;
+      document.getElementById('modalTitle').textContent = currentModalWidget.title;
+      document.getElementById('modalDesc').textContent = currentModalWidget.desc;
+      document.getElementById('customLabel').value = currentModalWidget.title;
+      document.getElementById('customColor').value = currentModalWidget.accent;
+      document.getElementById('customScale').value = 100;
+      document.getElementById('customOpacity').value = 100;
+
+      const modal = document.getElementById('widgetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateModalPreview();
+    }
+
+    function closeWidgetModal() {
+      const modal = document.getElementById('widgetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buildStandaloneWidgetHTML(label, color, scale, opacity) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>${label} — Fluffest Pingu Widget</title>
+<style>
+  body { margin:0; background:transparent; display:flex; align-items:center; justify-content:center; height:100vh; font-family:system-ui,sans-serif; }
+  .widget {
+    transform: scale(${(scale / 100).toFixed(2)});
+    opacity: ${(opacity / 100).toFixed(2)};
+    background: rgba(4, 9, 20, 0.88);
+    border: 2px solid ${color};
+    border-radius: 18px;
+    padding: 18px 32px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 0 28px ${color}44;
+  }
+  .tag { font-size: 11px; letter-spacing: 2.5px; font-weight: 800; color: ${color}; text-transform: uppercase; }
+  .title { font-size: 26px; font-weight: 800; margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="widget">
+    <div class="tag">Fluffest Pingu • OBS Widget</div>
+    <div class="title">${label}</div>
+  </div>
+</body>
+</html>`;
+    }
+
+    function updateModalPreview() {
+      const label = document.getElementById('customLabel').value || 'Pinguathon Live';
+      const color = document.getElementById('customColor').value;
+      const scale = document.getElementById('customScale').value;
+      const opacity = document.getElementById('customOpacity').value;
+
+      document.getElementById('scaleVal').textContent = scale;
+      document.getElementById('opacityVal').textContent = opacity;
+
+      document.getElementById('modalPreviewArea').innerHTML = `
+        <div style="transform:scale(${scale/100}); opacity:${opacity/100}; background:rgba(4,9,20,0.92); border:2px solid ${color}; box-shadow:0 0 28px ${color}44;" class="rounded-2xl px-8 py-5 text-center transition-all">
+          <div style="color:${color}" class="text-[11px] font-bold uppercase tracking-widest mb-1">Fluffest Pingu • OBS Widget</div>
+          <div class="font-display font-bold text-2xl text-white">${label}</div>
+        </div>
+      `;
+
+      document.getElementById('modalCodePreview').textContent = buildStandaloneWidgetHTML(label, color, scale, opacity);
+    }
+
+    function downloadModalWidget() {
+      const label = document.getElementById('customLabel').value || 'pingu-widget';
+      const color = document.getElementById('customColor').value;
+      const scale = document.getElementById('customScale').value;
+      const opacity = document.getElementById('customOpacity').value;
+      const safeName = label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.html';
+      triggerDownload(safeName, buildStandaloneWidgetHTML(label, color, scale, opacity));
+    }
+
+    function copyBrowserSourceUrl() {
+      const fakeUrl = `https://widgets.fluffestpingu.gg/obs/${currentModalWidget ? currentModalWidget.id : 'custom'}?accent=${encodeURIComponent(document.getElementById('customColor').value)}`;
+      const ta = document.createElement('textarea');
+      ta.value = fakeUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Browser Source URL copied!', '📋');
+    }
+
+    /* ==========================================
+       8. INIT ON LOAD
+    ========================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnow();
+      drawWheel();
+      catalogWidgets = generateCatalog(48);
+      renderCategoryTabs();
+      applyCatalogFilters();
+    });
+  </script>
+</body>
+</html>
